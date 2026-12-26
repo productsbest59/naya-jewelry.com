@@ -1,4 +1,5 @@
-import {readFileSync,writeFileSync,readdirSync,unlinkSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync,writeFileSync,readdirSync,unlinkSync} from 'node:fs';
 import {getProducts} from '../api-module.js';
 const read=file=>readFileSync(file,'utf8').replaceAll('\r\n','\n');
 const origin='https://naya-jewelry.com/';
@@ -23,23 +24,40 @@ const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=2"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=3"></head>');
+const summaries=JSON.parse(read('tools/product-meta.json'));
+function summaryFor(p,name,description){
+  const saved=summaries[p.id];
+  const source=createHash('sha256').update(name+'\n'+description).digest('hex');
+  if(saved?.source===source)return saved.summary;
+  const prefix=name+' | NAYA. ';
+  const sentences=description.match(/[^.!?]+[.!?]+(?=\s|$)/gu)||[];
+  let text=description.startsWith(name)&&sentences.length?'':prefix;
+  for(const sentence of sentences){
+    const next=(text.trim()+' '+sentence.trim()).trim();
+    if(next.length>160)break;
+    text=next;
+  }
+  if(text.trim() && text!==prefix)return text.trim();
+  return prefix+'צפו בתמונות, במחיר ובפרטי המוצר בחנות '+(judaica(p)?'היודאיקה':'התכשיטים')+' של נאיה והזמינו אונליין.';
+}
 function page(p){
   const name=p?.nameHe||p?.nameEn||'NAYA';
   const title=escape(name)+' | NAYA Fine Jewelry';
   const url=p?origin+path(p):'';
   const description=(p?.descriptionHe||p?.descriptionEn||name).replace(/<[^>]*>/g,' ').replace(/&nbsp;|\s+/g,' ').trim();
+  const summary=p?summaryFor(p,name,description):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
     offers:{'@type':'Offer',url,price:p.price,priceCurrency:'ILS'}};
   const meta=`<title>${title}</title>`+(p?`
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${url}">
-  <meta name="description" content="${escape(description.slice(0,160))}">
+  <meta name="description" content="${escape(summary)}">
   <meta property="og:type" content="product">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${escape(description.slice(0,160))}">
+  <meta property="og:description" content="${escape(summary)}">
   <meta property="og:image" content="${escape(images[0]||origin+'logo.webp')}">
   <script id="productSchema" type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`:'<meta name="robots" content="noindex, follow">');
   const body=`<nav class="product-navigation" aria-label="ניווט" data-aria-he="ניווט" data-aria-en="Navigation">
@@ -68,7 +86,14 @@ function page(p){
   </main>`;
   return shell.replace('<!-- META -->',()=>meta).replace('<!-- PRODUCT -->',()=>body);
 }
-for(const p of catalog)writeFileSync(path(p),page(p));
+const previous=read('sitemap.xml');
+const dates=new Map([...previous.matchAll(/<loc>[^<]*\/(product-[a-f0-9-]+\.html)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
+const today=new Date().toISOString().slice(0,10);
+for(const p of catalog){
+  const file=path(p),html=page(p);
+  if(!dates.has(file)||!existsSync(file)||read(file)!==html)dates.set(file,today);
+  writeFileSync(file,html);
+}
 writeFileSync('product.html',page(null));
 for(const file of readdirSync('.')){
   const match=file.match(/^product-([a-f0-9-]{36})\.html$/);
@@ -83,6 +108,6 @@ for(const file of ['index.html','judaica.html']){
   writeFileSync(file,source.replace(pattern,(_,start)=>start+'\n'+links+'\n</section>'));
 }
 const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[a-f0-9-]+\.html<\/loc>.*\n/gm,'');
-writeFileSync('sitemap.xml',sitemap.replace('</urlset>',catalog.map(p=>`  <url><loc>${origin}${path(p)}</loc></url>`).join('\n')+'\n</urlset>'));
+writeFileSync('sitemap.xml',sitemap.replace('</urlset>',catalog.map(p=>`  <url><loc>${origin}${path(p)}</loc><lastmod>${dates.get(path(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
 console.log('Published files generated:',catalog.length,'including Judaica/other:',catalog.filter(judaica).length);
 

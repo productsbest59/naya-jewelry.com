@@ -26,3 +26,13 @@
   #productPage .product-detail-main {width:100%!important;height:auto!important;max-height:42svh!important}
   #productPage .product-detail-copy {padding:8px!important}
 }
+
+#mainMenu .main-menu-header {flex:none}
+#mainMenu .main-menu-links {
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+}
+#mainMenu .main-menu-links > * {flex:none}

@@ -5,7 +5,7 @@ on:
     - cron: '17 * * * *'
   push:
     branches: [main]
-    paths: [index.html, judaica.html, tools/product-pages.mjs, api-module.js]
+    paths: [index.html, judaica.html, tools/product-pages.mjs, tools/product-meta.json, api-module.js]
 permissions:
   contents: write
   pages: write
