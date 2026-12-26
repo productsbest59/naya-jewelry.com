@@ -61,22 +61,22 @@
       letter-spacing: normal !important;
       word-spacing: normal !important;
     }
-    body.a11y-readable-text :where(.product, .product *, .product-detail-modal, .product-detail-modal *, .model-showcase, .model-showcase *, .cart-drawer, .cart-drawer *, .product-modal, .product-modal *) {
+    body.a11y-readable-text :where(.product, .product *, #productPage, .product-detail-modal, #productPage *, .product-detail-modal *, .model-showcase, .model-showcase *, .cart-drawer, .cart-drawer *, .product-modal, .product-modal *) {
       font-family: Arial, sans-serif !important;
       line-height: 1.8 !important;
       letter-spacing: .02em !important;
       word-spacing: .05em !important;
     }
-    body.a11y-bold-text :where(.product, .product *, .product-detail-modal, .product-detail-modal *, .model-showcase, .model-showcase *, .cart-drawer, .cart-drawer *, .product-modal, .product-modal *) {
+    body.a11y-bold-text :where(.product, .product *, #productPage, .product-detail-modal, #productPage *, .product-detail-modal *, .model-showcase, .model-showcase *, .cart-drawer, .cart-drawer *, .product-modal, .product-modal *) {
       font-weight: 800 !important;
     }
-    body.a11y-grayscale :where(.product, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
+    body.a11y-grayscale :where(.product, #productPage, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
       filter: grayscale(100%) !important;
     }
-    body.a11y-blackwhite :where(.product, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
+    body.a11y-blackwhite :where(.product, #productPage, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
       filter: grayscale(100%) contrast(145%) brightness(112%) !important;
     }
-    body.a11y-dark-mode :where(.product, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
+    body.a11y-dark-mode :where(.product, #productPage, .product-detail-modal, .model-showcase, .model-lightbox, .cart-drawer, .product-modal) {
       filter: invert(100%) hue-rotate(180deg) !important;
     }
     body.a11y-high-contrast :where(.product, .product-detail-card, .model-gallery figure, .cart-drawer, .product-modal) {
@@ -88,7 +88,7 @@
     body.a11y-high-contrast :where(.product, .product-detail-card, .model-gallery figure, .cart-drawer, .product-modal) :where(h1,h2,h3,h4,p,span,strong,label,small) {
       color:#fff !important;
     }
-    body.a11y-highlight-links :where(.product, .product-detail-modal, .model-showcase, .cart-drawer, .product-modal) :where(a,button) {
+    body.a11y-highlight-links :where(.product, #productPage, .product-detail-modal, .model-showcase, .cart-drawer, .product-modal) :where(a,button) {
       text-decoration:underline !important;
       text-decoration-thickness:3px !important;
       text-underline-offset:3px !important;
@@ -271,7 +271,7 @@
   }
 
   function markDynamicContent() {
-    document.querySelectorAll('#products, .product, #modelGallery, .model-gallery, .product-detail-modal, .model-lightbox, .cart-drawer, .product-modal')
+    document.querySelectorAll('#products, .product, #modelGallery, .model-gallery, #productPage, .product-detail-modal, .model-lightbox, .cart-drawer, .product-modal')
       .forEach(element => element.setAttribute('data-a11y-content', 'true'));
   }
 
