@@ -1,0 +1,36 @@
+name: Refresh NAYA product pages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: [index.html, judaica.html, tools/product-pages.mjs, api-module.js]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: naya-product-pages
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/product-pages.mjs
+      - name: Publish changed catalog on branch-based GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- index.html judaica.html sitemap.xml product.html 'product-*.html'
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh NAYA product pages and sitemap'
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
