@@ -23,7 +23,7 @@ const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=1"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=2"></head>');
 function page(p){
   const name=p?.nameHe||p?.nameEn||'NAYA';
   const title=escape(name)+' | NAYA Fine Jewelry';

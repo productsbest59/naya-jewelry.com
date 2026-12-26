@@ -17,7 +17,7 @@
 #productPage .product-detail-copy, #productPage .product-detail-gallery {
   min-width:0; overflow-wrap:anywhere; max-height:none!important;overflow:visible!important;
 }
-#productPage h1 {font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.25;margin:0 0 12px}
+#productPage h1 {color:#fff;font-weight:800;text-shadow:0 1px 3px #000;font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.25;margin:0 0 12px}
 #productPage .product-description {margin-top:16px}
 #productPage .product-detail-main {display:block;margin:auto;max-width:100%}
 #productPage .product-detail-add:disabled {opacity:.55}
