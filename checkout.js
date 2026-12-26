@@ -2,6 +2,7 @@ import {linePrice as calculateLinePrice,selectedPrice,priceTotals,FALLBACK_USD_I
 import('./api-module.js?v=currency-9').then(async api => {
   const language = localStorage.getItem('naya_store_language') === 'en' ? 'en' : 'he';
   const english = language === 'en';
+  if(english)document.querySelector('.delivery-note').textContent='Free shipping · Delivery within 7–20 business days from purchase.';
   document.documentElement.lang = language;
   document.documentElement.dir = english ? 'ltr' : 'rtl';
 
@@ -122,7 +123,7 @@ import('./api-module.js?v=currency-9').then(async api => {
   const linePrice = line => calculateLinePrice(line,english?'USD':'ILS',usdRate);
   const money = amount => english ? `$${Number(amount).toFixed(2)}` : `${Number(amount).toLocaleString('he-IL')} ש״ח`;
   const optionTranslations = {'זהב':'Gold','צבע זהב':'Gold','מוזהב':'Gold','כסף':'Silver','צבע כסף':'Silver','מוכסף':'Silver','רוז גולד':'Rose Gold','זהב ורוד':'Rose Gold','שחור':'Black','לבן':'White','כחול':'Blue','אדום':'Red','ירוק':'Green','קצר':'Short','קצרה':'Short','ארוך':'Long','ארוכה':'Long','קטן':'Small','קטנה':'Small','בינוני':'Medium','בינונית':'Medium','גדול':'Large','גדולה':'Large','מתכוונן':'Adjustable','מתכווננת':'Adjustable','נשים':'Women','גברים':'Men'};
-  const optionText = value => { const raw=String(value).trim(); return english ? (optionTranslations[raw] || raw.replace(/מילימטרים/g,'millimeters').replace(/מילימטר/g,'millimeter').replace(/ס\s*["״']?\s*מ/g,'cm').replace(/מ\s*["״']?\s*מ/g,'mm')) : raw; };
+  const optionText = value => { const raw=String(value).trim(); if(raw==='סטנלי סטיל כסוף')return english?'Silver-tone stainless steel':'פלדת אל־חלד בגוון כסף'; return english ? (optionTranslations[raw] || raw.replace(/מילימטרים/g,'millimeters').replace(/מילימטר/g,'millimeter').replace(/ס\s*["״']?\s*מ/g,'cm').replace(/מ\s*["״']?\s*מ/g,'mm')) : raw; };
   const unitPrices = lines.flatMap(line => Array.from({length:line.item.qty},()=>linePrice(line)));
   const {subtotal,discount:promotionDiscount,total}=priceTotals(unitPrices,promotionEnabled);
 

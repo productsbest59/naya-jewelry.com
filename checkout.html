@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css?v=67">
   <link rel="stylesheet" href="checkout-loading-fix.css?v=1">
   <link rel="stylesheet" href="hebrew-font-fix.css?v=4">
-</head>
+<link rel="stylesheet" href="collections.css?v=1"></head>
 <body class="checkout-page">
   <header class="site-head"><img class="brand" src="../logo trans.webp" alt="NAYA Fine Jewelry"><a class="button secondary" href="index.html">חזרה לחנות</a></header>
   <main class="checkout-shell">
@@ -29,6 +29,7 @@
         <label class="field"><span>רחוב ומספר</span><input name="address" autocomplete="street-address" required></label>
         <label class="field"><span>מיקוד</span><input name="postalCode" autocomplete="postal-code"></label>
         <label class="field"><span>הערות להזמנה</span><textarea name="notes" rows="4"></textarea></label>
+
         <div class="checkout-payment-actions full-button">
           <button class="button" type="submit" name="paymentProvider" value="tranzila">תשלום מאובטח בכרטיס אשראי</button>
           <button class="button paypal-button" type="submit" name="paymentProvider" value="paypal" hidden>תשלום עם PayPal בדולרים</button>
@@ -37,7 +38,7 @@
       </form>
       <div id="message" class="status"></div>
     </section>
-    <aside class="order-summary"><h2>סיכום הזמנה</h2><div id="summaryLines"></div><div id="summaryTotal" class="total"></div></aside>
+    <aside class="order-summary"><h2>סיכום הזמנה</h2><div id="summaryLines"></div><div id="summaryTotal" class="total"></div><p class="delivery-note">משלוח חינם · אספקה תוך 7–20 ימי עסקים מיום הרכישה.</p></aside>
   </main>
   <div id="tranzilaOverlay" class="payment-overlay" hidden>
     <section class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="tranzilaHeading">
@@ -55,7 +56,7 @@
   </div>
   <script src="catalog.js?v=currency-6"></script>
   <script src="orders.js?v=4"></script>
-  <script type="module" src="checkout.js?v=currency-27"></script>
+  <script type="module" src="checkout.js?v=delivery-1"></script>
   <script src="hebrew-arial-enforcer.js?v=3"></script>
   <script src="checkout-analytics.js?v=1"></script>
 </body>

@@ -1,3 +1,10 @@
+import {trail,related,benefits,share} from './shop-sections.mjs';
+import {buildCollections} from './collections.mjs';
+import {combinedSizeOptions,productVideoSource} from '../product-options.js';
+function options(label,key,values){
+ if(!values?.length)return '';
+ return '<label><select required name="'+key+'" aria-label="'+label+'"><option value="">'+label+'</option>'+values.map(v=>'<option value="'+escape(v)+'">'+escape(String(v).replaceAll('סטנלי סטיל','פלדת אל־חלד'))+'</option>').join('')+'</select></label>';
+}
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {getProducts} from '../api-module.js';
@@ -31,14 +38,15 @@ function section(start,end){
 }
 const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
-  .replace(section('<div class="product-modal-backdrop"','<script src="catalog.js'),'')
+  .replace('<div class="header">','<a class="compact-brand" href="/">')
+  .replace(/<img class="header-complete-logo"[^>]*>\s*<\/div>/,'<img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
   .replace(/<script[^>]*src="gallery-store.js[^>]*><\/script>/,'')
   .replace('<nav class="main-menu-links">','<nav class="main-menu-links"><a href="/" data-he="דף הבית" data-en="Home">דף הבית</a>')
   .replace(/<script[^>]*src="price-safety.js[^>]*><\/script>/,'')
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=3"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=4"></head>');
 const summaries=JSON.parse(read('tools/product-meta.json'));
 function summaryFor(p,name,description){
   const saved=summaries[p.id];
@@ -59,8 +67,10 @@ function page(p){
   const name=p?.nameHe||p?.nameEn||'NAYA';
   const title=escape(name)+' | NAYA Fine Jewelry';
   const url=p?origin+urlPath(p):'';
-  const description=(p?.descriptionHe||p?.descriptionEn||name).replace(/<[^>]*>/g,' ').replace(/&nbsp;|\s+/g,' ').trim();
-  const summary=p?summaryFor(p,name,description):'';
+  const rawDescription=(p?.descriptionHe||p?.descriptionEn||name).replace(/<[^>]*>/g,' ').replace(/&nbsp;|\s+/g,' ').trim();
+  const description=rawDescription.replaceAll('סטנלי סטיל','פלדת אל־חלד');
+  const summary=p?summaryFor(p,name,rawDescription).replaceAll('סטנלי סטיל','פלדת אל־חלד'):'';
+  const video=p?productVideoSource(p):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
     offers:{'@type':'Offer',url,price:p.price,priceCurrency:'ILS'}};
@@ -78,27 +88,43 @@ function page(p){
     <a id="productBack" href="${p&&judaica(p)?'/judaica.html':'/'}#products" data-he="חזרה אחורה" data-en="Back">חזרה אחורה</a>
     <a href="/" data-he="דף הבית" data-en="Home">דף הבית</a>
   </nav>
+  ${trail(p,url,origin)}
   <main id="productPage" data-product="${p?.id||''}">
     <article class="product-detail-card">
       <div class="product-detail-gallery">
-        <img class="product-detail-main" ${images.length?'src="'+escape(images[0])+'"':''} alt="${escape(name)}">
-        <div class="product-detail-thumbs"></div>
-        <div class="product-detail-video-wrap" style="display:none">
-          <video class="product-detail-video" controls playsinline muted preload="none"></video>
-          <button class="product-detail-video-preview" type="button"><img alt=""><span></span></button>
+        <img fetchpriority="high" class="product-detail-main" ${images.length?'src="'+escape(images[0])+'"':''} alt="${escape(name)}">
+        <div class="product-detail-thumbs">${images.map((src,i)=>`<button type="button" data-detail-image="${i}" class="${i===0?'active':''}"><img src="${escape(src)}" alt="${escape(name)} ${i+1}"></button>`).join('')}</div>
+        <button type="button" class="watch-toggle" ${video?'':'hidden'} data-he="▶ צפייה בסרטון" data-en="▶ Watch video">▶ צפייה בסרטון</button>
+        <div class="product-detail-video-wrap" style="display:${video?'block':'none'}">
+          <video data-source="${escape(video)}" class="product-detail-video" controls playsinline muted preload="none"></video>
+          <button class="product-detail-video-preview" type="button"><img ${video?'src="'+escape(images[0])+'"':''} alt=""><span>צפייה בסרטון</span></button>
         </div>
       </div>
       <div class="product-detail-copy">
         <h1>${escape(name)}</h1>
         <div class="product-detail-price">${p?p.price+' ש״ח':''}</div>
-        <div class="product-description">${escape(description)}</div>
-        <div class="product-detail-options variant-fields"></div>
-        <button class="button product-detail-add" type="button" disabled>הוספה לעגלה</button>
+        <div class="product-detail-options variant-fields">${p?options('בחירת צבע','color',p.colors)+options('בחירת מידה','size',combinedSizeOptions(p)):''}</div>
+        <button class="button product-detail-add" type="button" ${p&&p.price>0?'':'disabled'}>הוספה לעגלה</button>
         <div role="status" class="product-status"></div>
+        <script>
+          // A click during startup waits for the current catalog and price.
+          document.querySelector('.product-detail-add').addEventListener('click',event=>{
+            const button=event.currentTarget;
+            if(button.dataset.ready)return;
+            event.stopPropagation();
+            button.dataset.pending='true';
+            button.setAttribute('aria-busy','true');
+            button.textContent=localStorage.getItem('naya_store_language')==='en'?'Checking price…':'בודקים מחיר…';
+          });
+        </script>
+        ${benefits}
+        <div class="product-description">${escape(description)}</div>
+        ${share(url,name)}
       </div>
     </article>
+    ${related(p,catalog,path)}
   </main>`;
-  return shell.replace('<!-- META -->',()=>meta).replace('<!-- PRODUCT -->',()=>body);
+  return shell.replace('<!-- META -->',()=>meta).replace('<!-- PRODUCT -->',()=>body).replace(/^[ \t]+$/gm,'');
 }
 const previous=read('sitemap.xml');
 const dates=new Map([...previous.matchAll(/<loc>[^<]*\/(product-[^/<]+\.html)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
@@ -119,15 +145,8 @@ for(const [id,file] of Object.entries(routes)){
     if(/^product-[\p{L}\p{N}-]+\.html$/u.test(old)&&existsSync(old))unlinkSync(old);
   }
 }
-for(const file of ['index.html','judaica.html']){
-  const links=catalog.filter(p=>judaica(p)===(file==='judaica.html')).map(p=>
-    `<a data-page-id="${p.id}" href="/${path(p)}">${escape(p.nameHe)}</a>`).join('\n');
-  const source=read(file);
-  const pattern=/(<section id="products"[^>]*>)[\s\S]*?<\/section>/;
-  if(!pattern.test(source))throw Error('Missing product grid');
-  writeFileSync(file,source.replace(pattern,(_,start)=>start+'\n'+links+'\n</section>'));
-}
-const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[^/<]+\.html<\/loc>.*\n/gm,'');
-writeFileSync('sitemap.xml',sitemap.replace('</urlset>',catalog.map(p=>`  <url><loc>${origin}${urlPath(p)}</loc><lastmod>${dates.get(urlPath(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
+const collections=buildCollections(catalog,origin,path,escape);
+const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/category-[a-z]+\.html<\/loc>.*\n/gm,'').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[^/<]+\.html<\/loc>.*\n/gm,'');
+writeFileSync('sitemap.xml',sitemap.replace('</urlset>',collections+catalog.map(p=>`  <url><loc>${origin}${urlPath(p)}</loc><lastmod>${dates.get(urlPath(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
 console.log('Published files generated:',catalog.length,'including Judaica/other:',catalog.filter(judaica).length);
 

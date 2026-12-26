@@ -1508,97 +1508,6 @@ src="https://www.facebook.com/tr?id=26306303675658299&ev=PageView&noscript=1"
   text-shadow:0 0 12px rgba(255,200,0,0.4);
 }
 
-.product-modal-backdrop{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.78) !important;
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
-  z-index:9999998 !important;
-  opacity:0;
-  pointer-events:none;
-}
-
-.product-modal-backdrop.open{
-  opacity:1;
-  pointer-events:auto;
-}
-
-.product-modal{
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%) scale(.96);
-  width:min(760px,92vw);
-  max-height:88vh;
-  overflow:auto;
-  padding:22px;
-  border-radius:24px;
-  background:linear-gradient(180deg,#151515 0%,#080808 100%) !important;
-  color:#f3e7c1 !important;
-  border:1px solid rgba(242,178,27,0.30) !important;
-  box-shadow:0 30px 90px rgba(0,0,0,.72), 0 0 35px rgba(242,178,27,.10) !important;
-  z-index:9999999 !important;
-  opacity:0;
-  pointer-events:none;
-  text-align:center;
-}
-
-.product-modal.open{
-  opacity:1;
-  pointer-events:auto;
-  transform:translate(-50%,-50%) scale(1);
-}
-
-.product-modal-close{
-  position:absolute;
-  top:10px;
-  left:12px;
-  border:none;
-  cursor:pointer;
-  color:#f2d28b !important;
-  background:rgba(255,255,255,0.06) !important;
-  width:42px;
-  height:42px;
-  border-radius:999px;
-  font-size:32px;
-  line-height:42px;
-}
-
-.product-modal h2{
-  color:#f2d28b !important;
-  font-size:1.55rem;
-  margin-bottom:14px !important;
-  font-family:Arial, sans-serif !important;
-}
-
-.product-modal-desc{
-  margin:12px 0 18px !important;
-  line-height:1.55 !important;
-  font-family:Arial, sans-serif !important;
-  background:rgba(255,255,255,0.035) !important;
-  border:1px solid rgba(242,178,27,0.24) !important;
-  border-radius:18px !important;
-  padding:15px 16px !important;
-  color:#f3e7c1 !important;
-  text-align:center;
-}
-
-.product-modal-gallery{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-}
-
-.product-modal-gallery img,
-.product-modal-gallery video{
-  width:100%;
-  border-radius:16px;
-  background:#070707 !important;
-  border:1px solid rgba(242,178,27,0.18) !important;
-  box-shadow:0 8px 22px rgba(0,0,0,.38) !important;
-}
-
 @media (max-width:900px){
   .product-card{
     padding:10px !important;
@@ -1644,55 +1553,6 @@ src="https://www.facebook.com/tr?id=26306303675658299&ev=PageView&noscript=1"
     font-size:.86rem;
   }
 
-  .product-modal h2{
-    font-size:1.25rem;
-    padding:0 38px;
-  }
-
-  .product-modal-desc{
-    font-size:.88rem;
-    padding:12px !important;
-  }
-}
-
-@media (max-width:700px){
-  .product-modal{
-    top:calc(50% + 22px);
-    width:calc(100vw - 20px);
-    max-height:calc(100dvh - 92px);
-    padding:10px 12px 18px;
-    border-radius:18px;
-    overscroll-behavior:contain;
-    -webkit-overflow-scrolling:touch;
-  }
-
-  .product-modal-close{
-    position:sticky;
-    top:0;
-    left:auto;
-    z-index:4;
-    display:block;
-    margin:0 auto 8px 0;
-    width:46px;
-    height:46px;
-    min-width:46px;
-    min-height:46px;
-    line-height:42px;
-    background:#0b0907 !important;
-    border:2px solid #d4af37;
-    box-shadow:0 6px 20px rgba(0,0,0,.75);
-  }
-
-  .product-modal-gallery{
-    grid-template-columns:1fr;
-  }
-
-  .product-modal-gallery img,
-  .product-modal-gallery video{
-    width:100%;
-    max-height:58dvh;
-    object-fit:contain;
-  }
 }
 
 /* ===== IPAD LANDSCAPE BACKGROUND FIX - ONLY LANDSCAPE ===== */
@@ -1845,7 +1705,7 @@ body[dir="ltr"] .faq-answer{
 
 <link rel="stylesheet" href="hebrew-font-fix.css?v=4">
 <style>body.main-menu-is-open .float-whatsapp,body.main-menu-is-open .a11y-fab{z-index:999989 !important;pointer-events:none !important;}</style>
-</head>
+<link rel="stylesheet" href="collections.css?v=1"></head>
 <body class="judaica-page" data-store-scope="non-jewelry">
   <!-- NAYA TOP SALE BANNER - ADDED -->
   <div class="naya-sale-banner">
@@ -1989,9 +1849,15 @@ body[dir="ltr"] .faq-answer{
           <button type="button" data-language="en">English</button>
         </div>
       </div>
-      <button id="cartButton" class="store-cart-button" type="button" aria-label="פתיחת סל הקניות">🛒 <span id="cartCount">0</span></button>
+      <button id="cartButton" class="store-cart-button" type="button" aria-label="פתיחת סל הקניות">🛒 <span id="cartCount"></span></button>
+      <script>
+        try {
+          const savedCart=JSON.parse(localStorage.getItem('naya_new_store_cart_v2')||'{}');
+          document.getElementById('cartCount').textContent=Object.values(savedCart).reduce((n,line)=>n+Number(line.qty||0),0);
+        } catch {}
+      </script>
     </div>
-    <button class="menu-toggle" id="menuToggle" aria-label="פתח תפריט" aria-expanded="false" aria-controls="mainMenu">☰</button>
+    <div class="mobile-help"></div><button class="menu-toggle" id="menuToggle" aria-label="פתח תפריט" aria-expanded="false" aria-controls="mainMenu">☰</button>
   </div>
 
   <div class="menu-backdrop" id="menuBackdrop"></div>
@@ -2027,17 +1893,8 @@ body[dir="ltr"] .faq-answer{
 <div class="bsd-text">בס״ד</div>
 
 <section class="intro-section">
-  <p class="trans-html"
-     data-he="<span class='intro-copy-line'>ברוכים הבאים לעולם של משמעות, אמונה וסטייל עדכני.</span><span class='intro-copy-line'>האתר שלנו מתמחה בתכשיטים ייחודיים עם סממנים יהודיים עמוקים, המשלבים בין מסורת עתיקה לעיצוב מודרני מוקפד.</span><span class='intro-copy-line'>כל פריט נוצר מתוך השראה לערכים של זהות, רוחניות וחיבור לשורשים ומעניק הרבה מעבר ליופי חיצוני.</span><span class='intro-copy-line'>בקולקציה שלנו תמצאו שרשראות, צמידים וטבעות המעוטרים בסמלים יהודיים מוכרים כמו מגן דוד, חי, תפילות וברכות, לצד עיצובים חדשניים עם נגיעות עכשוויות.</span><span class='intro-copy-line'>תכשיטים שלא רק נראים טוב - אלא גם מספרים סיפור.</span>"
-     data-en="<span class='intro-copy-line'>Welcome to a world of meaning, faith, and modern style.</span><span class='intro-copy-line'>Our website specializes in unique jewelry inspired by deep Jewish symbols and values, blending ancient tradition with refined modern design.</span><span class='intro-copy-line'>Each piece is created with inspiration drawn from identity, spirituality, and connection to heritage, offering far more than external beauty.</span><span class='intro-copy-line'>In our collection you will find necklaces, bracelets, and rings adorned with meaningful Jewish symbols such as the Star of David, Chai, prayers, and blessings, alongside contemporary and elegant designs.</span><span class='intro-copy-line'>Jewelry that not only looks beautiful - but also tells a story.</span>">
-    <span class="intro-copy-line">ברוכים הבאים לעולם של משמעות, אמונה וסטייל עדכני.</span>
-    <span class="intro-copy-line">האתר שלנו מתמחה בתכשיטים ייחודיים עם סממנים יהודיים עמוקים, המשלבים בין מסורת עתיקה לעיצוב מודרני מוקפד.</span>
-    <span class="intro-copy-line">כל פריט נוצר מתוך השראה לערכים של זהות, רוחניות וחיבור לשורשים ומעניק הרבה מעבר ליופי חיצוני.</span>
-    <span class="intro-copy-line">בקולקציה שלנו תמצאו שרשראות, צמידים וטבעות המעוטרים בסמלים יהודיים מוכרים כמו מגן דוד, חי, תפילות וברכות, לצד עיצובים חדשניים עם נגיעות עכשוויות.</span>
-    <span class="intro-copy-line">תכשיטים שלא רק נראים טוב - אלא גם מספרים סיפור.</span>
-  </p>
-
-  <div class="trust-line trans-html"
+ <p data-he="יודאיקה לבית ולמתנה · בתי מזוזה, כוסות קידוש ופריטי מסורת מבית נאיה." data-en="Judaica for your home and for gifting · Discover NAYA mezuzah cases, Kiddush cups and traditional gifts.">יודאיקה לבית ולמתנה · בתי מזוזה, כוסות קידוש ופריטי מסורת מבית נאיה.</p>
+ <div class="trust-line trans-html"
        data-he="<span class='trust-check'>✓</span> משלוח חינם &nbsp;&nbsp; <span class='trust-check'>✓</span> שירות אישי וזמין &nbsp;&nbsp; <span class='trust-check'>✓</span> רכישה מאובטחת"
        data-en="<span class='trust-check'>✓</span> Free shipping across Israel &nbsp;&nbsp; <span class='trust-check'>✓</span> Personal support &nbsp;&nbsp; <span class='trust-check'>✓</span> Secure purchase">
     <span class="trust-check">✓</span> משלוח חינם &nbsp;&nbsp; <span class="trust-check">✓</span> שירות אישי וזמין &nbsp;&nbsp; <span class="trust-check">✓</span> רכישה מאובטחת
@@ -2058,15 +1915,10 @@ body[dir="ltr"] .faq-answer{
       <img class="judaica-banner judaica-banner-en" src="naya-jewelry-banner-en.webp" alt="NAYA jewelry collection - necklaces, rings, bracelets and earrings">
     </a>
 
-    <section class="store-toolbar" aria-label="חיפוש וסינון מוצרים">
-      <input id="search" type="search" placeholder="חיפוש מוצר">
-      <select id="category">
-        <option value="">כל הקטגוריות</option>
-        <option value="necklaces">שרשראות</option>
-        <option value="rings">טבעות</option>
-        <option value="bracelets">צמידים</option><option value="earrings">עגילים</option><option value="judaica">יודאיקה</option><option value="other">שונות</option>
-      </select>
-    </section>
+    <nav class="collection-links" aria-label="NAYA"><a href="/#catalog" ><span data-he="כל התכשיטים" data-en="All jewelry">כל התכשיטים</span></a><a href="/category-necklaces.html#catalog" ><span data-he="שרשראות" data-en="Necklaces">שרשראות</span></a><a href="/category-rings.html#catalog" ><span data-he="טבעות" data-en="Rings">טבעות</span></a><a href="/category-bracelets.html#catalog" ><span data-he="צמידים" data-en="Bracelets">צמידים</span></a><a href="/judaica.html#catalog" aria-current="page"><span data-he="יודאיקה" data-en="Judaica">יודאיקה</span></a></nav>
+<section class="store-toolbar" id="catalog"><input id="search" type="search" placeholder="חיפוש מוצר" aria-label="Search / חיפוש"><select id="category" aria-label="Category / קטגוריה"><option value="">כל הקטגוריות</option><option value="judaica" >יודאיקה</option></select>
+ <select id="sortPrice" aria-label="Sort / מיון"><option value="" data-he="מיון לפי מחיר" data-en="Sort by price">מיון לפי מחיר</option><option value="asc" data-he="מהזול ליקר" data-en="Low to high">מהזול ליקר</option><option value="desc" data-he="מהיקר לזול" data-en="High to low">מהיקר לזול</option></select>
+ <output id="resultCount"></output></section>
     <section id="products" class="products store-products" aria-live="polite">
 <a data-page-id="6b6606db-f162-407c-9208-52a8cedbcc39" href="/product-בית-מזוזה-בעיצוב-ירושלים-עם-אבנים-צבעוניות.html">בית מזוזה בעיצוב ירושלים עם אבנים צבעוניות</a>
 <a data-page-id="d80fa8c8-b825-4eba-9a5c-9441d1f95da2" href="/product-כוס-קידוש-מעוצבת-בסגנון-וינטג.html">כוס קידוש מעוצבת בסגנון וינטג׳</a>
@@ -2113,7 +1965,6 @@ body[dir="ltr"] .faq-answer{
     <details class="faq-item">
       <summary data-he="מה הזמן הממוצע לקבלת המשלוח?" data-en="What is the average delivery time?">מה הזמן הממוצע לקבלת המשלוח?</summary>
       <div class="faq-answer">
-        <p data-he="זמן הטיפול בהזמנה לפני מסירתה למשלוח הוא בדרך כלל כ-3 ימי עסקים." data-en="Order handling before dispatch usually takes approximately 3 business days.">זמן הטיפול בהזמנה לפני מסירתה למשלוח הוא בדרך כלל כ-3 ימי עסקים.</p>
         <p data-he="זמן האספקה הוא בין 7 ל-20 ימי עסקים מיום הרכישה." data-en="Delivery time is between 7 and 20 business days from the date of purchase.">זמן האספקה הוא בין 7 ל-20 ימי עסקים מיום הרכישה.</p>
         <p data-he="בדרך כלל המשלוח מגיע הרבה יותר מהר, אך אנחנו תלויים בגורמים חיצוניים כמו דואר ישראל, שליחים, מצבים בטחוניים, חגים וכדומה." data-en="In most cases, orders arrive much faster, but delivery may depend on external factors such as postal services, couriers, security situations, holidays and similar delays.">בדרך כלל המשלוח מגיע הרבה יותר מהר, אך אנחנו תלויים בגורמים חיצוניים כמו דואר ישראל, שליחים, מצבים בטחוניים, חגים וכדומה.</p>
       </div>
@@ -2122,7 +1973,7 @@ body[dir="ltr"] .faq-answer{
     <details class="faq-item">
       <summary data-he="האם ניתן לבטל הזמנה?" data-en="Can I cancel an order?">האם ניתן לבטל הזמנה?</summary>
       <div class="faq-answer">
-        <p data-he="במהלך זמן הטיפול, בדרך כלל כ-3 ימי עסקים ולפני שההזמנה נמסרה למשלוח, ניתן לשלוח בקשת ביטול." data-en="During the handling period, usually approximately 3 business days and before dispatch, a cancellation request may be submitted.">במהלך זמן הטיפול, בדרך כלל כ-3 ימי עסקים ולפני שההזמנה נמסרה למשלוח, ניתן לשלוח בקשת ביטול.</p>
+        <p data-he="במהלך זמן הטיפול ולפני שההזמנה נמסרה למשלוח, ניתן לשלוח בקשת ביטול." data-en="During the handling period and before dispatch, a cancellation request may be submitted.">במהלך זמן הטיפול ולפני שההזמנה נמסרה למשלוח, ניתן לשלוח בקשת ביטול.</p>
         <p data-he="לאחר שהמשלוח יצא לא ניתן לעצור אותו. לאחר קבלת המוצר ניתן לבקש ביטול או החזרה בהתאם לחוק ולתנאים המפורטים בתקנון." data-en="Once the shipment has been dispatched, it cannot be stopped. After receiving the product, a cancellation or return may be requested in accordance with law and the conditions stated in the Terms.">לאחר שהמשלוח יצא לא ניתן לעצור אותו. לאחר קבלת המוצר ניתן לבקש ביטול או החזרה בהתאם לחוק ולתנאים המפורטים בתקנון.</p>
       </div>
     </details>
@@ -2525,388 +2376,20 @@ function openNayaA11yPanel(){
   document.body.classList.add("a11y-panel-lock");
 }
 </script>
-<div class="product-modal-backdrop" id="productModalBackdrop" onclick="closeProductModal()"></div>
-
-<div class="product-modal" id="productModal">
-  <button type="button" class="product-modal-close" onclick="closeProductModal()" aria-label="סגירת חלון המוצר">×</button>
-
-  <h2 id="productModalTitle">שרשרת בן פורת יוסף</h2>
-
-  <p class="product-modal-desc" id="productModalDesc">
-  שרשרת מגן דוד משובצת באבן כחולה - עם הכיתוב "בן פורת יוסף".<br>
-
-  ביטוי לברכה וסגולה נגד עין הרע ובנוסף משמש גם כמחמאה על תכונות חיוביות.<br>
-
-  "בֵּן פֹּרָת יוֹסֵף בֵּן פֹּרָת עֲלֵי עָיִן, בָּנוֹת צָעֲדָה עֲלֵי שׁוּר."<br>
-
-  השרשרת עשויה סטנלי סטיל עמיד במים ולא מחלידה או משחירה.<br>
-
-  מגיעה בצבעי זהב וכסף.<br>
-
-  <strong>מידות:</strong><br>
-
-  שרשרת - 60 ס"מ<br>
-  תליון - 28X25 מ"מ<br>
-  משקל - 13.6 גרם
-
-</p>
-  <div class="product-modal-gallery" id="productModalGallery"></div>
-</div>
-
-<script>
-const productData = {
-    product01: {
-      title: `שרשרת בן פורת יוסף`,
-      desc: `שרשרת מגן דוד משובצת באבן כחולה - עם הכיתוב "בן פורת יוסף".<br>
-
-  ביטוי לברכה וסגולה נגד עין הרע ובנוסף משמש גם כמחמאה על תכונות חיוביות.<br>
-
-  "בֵּן פֹּרָת יוֹסֵף בֵּן פֹּרָת עֲלֵי עָיִן, בָּנוֹת צָעֲדָה עֲלֵי שׁוּר."<br>
-
-  השרשרת עשויה סטנלי סטיל עמיד במים ולא מחלידה או משחירה.<br>
-
-  מגיעה בצבעי זהב וכסף.<br>
-
-  <strong>מידות:</strong><br>
-
-  שרשרת - 60 ס"מ<br>
-  תליון - 28X25 מ"מ<br>
-  משקל - 13.6 גרם`
-    },
-    product02: {
-  title: `שרשרת דיסקית תפילת הדרך`,
-  desc: `
-מתנה נהדרת לחברים או משפחה שנוסעים לחו"ל, ובכלל לכל מי שיקר ויקרה לליבנו<br>
-
-השרשרת עשויה סטנלי סטיל מבריק, לא מחליד ולא משחיר<br>
-
-אורך השרשרת - 50 ס"מ<br>
-
-מידת הדיסקית - 59X27 מ"מ<br><br>
-
-"שתוליכני/תצעידני לשלום" - בקשה להגעה בטוחה למחוז החפץ ללא תאונות או עיכובים.<br>
-
-"ותצילני מכף כל אויב ואורב בדרך וחייות רעות" - תפילה להגנה מפני שודדים, סכנות טבע, חיות רעות, וכיום גם תאונות דרכים וסכנות בטחוניות.<br>
-
-"ותשלח ברכה במעשי ידי" - בקשה שהנסיעה תניב תוצאות טובות, פרנסה, שליחות או מנוחה.<br>
-
-"ותתנני לחן לחסד ולרחמים" - בקשה למציאת חן בעיני הבריות והשם.<br>
-
-"ברוך אתה השם, שומע תפילה" - חתימת הברכה המדגישה את הביטחון בכך שהשם מקשיב לבקשת היוצאים לדרך.
-`
-},
-   
-    product03: {
-  title: `שרשרת מגן דוד שמע ישראל`,
-  desc: `
-שרשרת מגן דוד "שמע ישראל" יפייפה ומיוחדת, מתאימה לנשים וגם לגברים.<br>
-
-בצבעי זהב וכסף לבחירתכם.<br>
-
-עשויה פלדת אל חלד, לא דוהה, לא משחירה, לא מחלידה ולא גורמת לאלרגיה.<br>
-
-"שמע ישראל" מופיע במקורות בספר דברים:<br><br>
-"שְׁמַע יִשְׂרָאֵל השם אֱלֹהֵינוּ השם אֶחָד"<br>
-
-מבחינת תוכנו, הפסוק הוא קריאה לעם ישראל להכיר באלוהותו של השם ולקבל את עול מלכותו, בהיותו אלוהיו של עם ישראל ובהיותו אחד ויחיד.<br>
-
-אמר רבה בר שילא: דצלותא "מצמיח קרן ישועה" – דאפטרתא "מגן דוד".<br>
-
-"וְעָשִׂתִי לְךָ שֵׁם גָּדוֹל כְּשֵׁם הַגְּדֹלִים" (שמואל ב' ז', ט') – תני רב יוסף: זהו שאומרים "מגן דוד".<br>
-
-- תלמוד בבלי, מסכת פסחים, דף קי"ז, עמוד ב'
-`
-},
-    
-   product04: {
-  title: `טבעת מגן דוד משולבת שרשרת`,
-  desc: `
-טבעת מגן דוד מיוחדת במינה, משולבת בטבעת בצורת שרשרת ונראית פשוט מהממת <br>
-
-הטבעת מתכווננת ועשויה סטנלי סטיל איכותי.<br>
-
-מגיעה בשני צבעים לבחירה - כסף וזהב.<br>
-
-לא משחירה ולא מחלידה.
-`
-},
-    product05: {
-  title: `צמיד מזל לאקי צארם`,
-  desc: `
-צמיד Lucky Charm למזל וברכה, מעוטר באבני זירקון, מגני דוד וסמל "חי".<br>
-
-מגיע בשני צבעים לבחירה - כסף וזהב.<br>
-
-מידה: 15+4 ס"מ.
-`
-},
-    product06: {
-  title: `שרשרת 7 המלאכים`,
-  desc: `
-שרשרת מרהיבה לשמירה והגנה - מגן דוד ו־7 המלאכים.<br>
-
-מגיעה בשני צבעים לבחירה - כסף וזהב.<br>
-
-השרשרת מבריקה ומדהימה ביופייה, עשויה סטנלי סטיל איכותי שמבטיח הנאה לאורך זמן.<br><br>
-
-המושג "7 המלאכים" מתייחס לקבוצת מלאכים בכירה המופיעה במסורות דתיות שונות.<br>
-
-לפי המסורת היהודית המאוחרת, אלו שבעת המלאכים הניצבים לפני כיסא הכבוד:<br><br>
-
-1 - מיכאל: מלאך החסד והמגן על עם ישראל.<br>
-
-2 - גבריאל: מלאך הגבורה והדין, שליח האל לנביאים.<br>
-
-3 - רפאל: מלאך הרפואה, האחראי על ריפוי הגוף והנפש.<br>
-
-4 - אוריאל: מלאך האור והחוכמה.<br>
-
-5 - רעואל: אחראי על הסדר בעולם המלאכים.<br>
-
-6 - שריאל: אחראי על רוחות בני האדם שחטאו.<br>
-
-7 - ירחמיאל: אחראי על הנשמות הממתינות לתחיית המתים.<br><br>
-
-ביהדות, המספר 7 נחשב למספר מקודש, והמלאכים הראשיים משמשים כצינורות להעברת השפע האלוהי לעולם.<br>
-
-בקריאת שמע שעל המיטה מוזכרים ארבעה מהם:<br>
-
-"מימיני מיכאל, ומשמאלי גבריאל, ומלפני אוריאל, ומאחורי רפאל, ועל ראשי שכינת אל".
-`
-},
-    product07: {
-  title: `טבעת מגן דוד מינימליסטית`,
-  desc: `
-טבעת מגן דוד יפייפיה ומינימליסטית לגברים ונשים, מבריקה ונוצצת.<br>
-
-מגיעה בצבעי כסף, זהב, רוז גולד ושחור.<br>
-
-עשויה סטנלי סטיל איכותי, לא מחלידה, לא משחירה ועמידה במים.<br>
-
-מגיעה במספר מידות לבחירה.
-`
-},
-    product08: {
-  title: `צמיד משולב טבעת עם אבן זירקון`,
-  desc: `
-צמיד מהמם משולב, מגיע בשני צבעים לבחירה - זהב וכסף.<br>
-
-משובץ באבן זירקון שמעניקה מראה יוקרתי, עם תליונים של "חי" ומגן דוד.<br>
-
-עשוי פרמיום סטנלי סטיל אנטי אלרגני.
-`
-},
-    product09: {
-  title: `שרשרת מגן דוד לשמירה והגנה`,
-  desc: `
-שרשרת מגן דוד מרשימה ביופייה עם פסוק מספר תהילים.<br>
-
-מגיעה בצבע כסף או צבע זהב לבחירה.<br>
-
-עשויה סטנלי סטיל ומשובצת באבני זירקון.<br>
-
-לא מחלידה, לא דוהה ואנטי אלרגנית.<br><br>
-
-הפסוק:<br>
-
-"כִּי מַלְאָכָיו יְצַוֶּה לָּךְ לִשְׁמׇרְךָ בְּכׇל דְּרָכֶיךָ"<br><br>
-
-מופיע בתהילים (תהילים צ"א, י"א), ומבטא הבטחה אלוהית להגנה ושמירה צמודה על האדם המאמין בכל מקום ובכל עת.<br>
-
-הפירוש המרכזי הוא שהקב"ה מורה לשליחיו - המלאכים - להגן על האדם ולהדריך אותו, במיוחד בעת סכנה או במהלך הדרך.
-`
-},
-    product10: {
-  title: `טבעת מהממת עם מגני דוד מוזהבים`,
-  desc: `
-טבעת בצבע כסף מהממת עם מגני דוד מוזהבים.<br>
-
-נראית מושלם גם לאשה וגם לגבר.<br>
-
-עשויה טיטניום איכותי שמבטיח הנאה ועמידות לאורך זמן.<br>
-
-מגיעה במספר גדלים לבחירה.<br><br>
-
-אמר רבה בר שילא: דצלותא "מצמיח קרן ישועה" – דאפטרתא "מגן דוד".<br>
-
-"וְעָשִׂתִי לְךָ שֵׁם גָּדוֹל כְּשֵׁם הַגְּדֹלִים" (שמואל ב' ז', ט') – תני רב יוסף: זהו שאומרים "מגן דוד".
-`
-},
-    product11: {
-  title: `שרשרת סנייק עם תליון מגן דוד`,
-  desc: `
-שרשרת סנייק מהממת לגברים ונשים, מגיעה בצבעי זהב וכסף.<br>
-
-עשויה סטנלי סטיל איכותי שלא דוהה ולא משחיר.<br>
-
-עמידה במים, לא מורידה צבע ואנטי אלרגנית.<br>
-
-מידת התליון: 26X36 מ"מ.<br>
-
-אורך השרשרת: 40+5 ס"מ.<br>
-
-משקל: כ־9 גרם.
-`
-},
-    product12: {
-  title: `צמיד שמע ישראל`,
-  desc: `
-צמיד "שמע ישראל" יפייפה ועדין, מתאים לנשים וגברים.<br>
-
-מגיע בצבעי זהב וכסף לבחירתכם.<br>
-
-עשוי פלדת אל חלד, לא דוהה, לא משחיר, לא מחליד ולא גורם לאלרגיה.<br>
-
-הצמיד מתכוונן וניתן להתאימו למידה הרצויה.<br><br>
-
-"שמע ישראל" מופיע במקורות בספר דברים:<br>
-
-"שְׁמַע יִשְׂרָאֵל השם אֱלֹהֵינוּ השם אֶחָד" (ו', ד')<br><br>
-
-הפסוק נתפס ביהדות כהצהרת האמונה הבסיסית ביותר.<br>
-
-מבחינת תוכנו, הוא קריאה לעם ישראל להכיר באלוהותו של השם ולקבל את עול מלכותו, בהיותו אחד ויחיד.
-`
-},
-    product13: {
-  title: `טבעת שמע ישראל`,
-  desc: `
-טבעת "שמע ישראל" יפייפה, עדינה ומבריקה.<br>
-
-מגיעה בצבעי זהב וכסף לבחירתכם.<br>
-
-עשויה פלדת אל חלד, לא דוהה, לא משחירה, לא מחלידה ולא גורמת לאלרגיה.<br><br>
-
-"שמע ישראל" מופיע במקורות בספר דברים:<br>
-
-"שְׁמַע יִשְׂרָאֵל השם אֱלֹהֵינוּ השם אֶחָד" (ו', ד')<br><br>
-
-הפסוק נתפס ביהדות כהצהרת האמונה הבסיסית ביותר.<br>
-
-מבחינת תוכנו, הוא קריאה לעם ישראל להכיר באלוהותו של השם ולקבל את עול מלכותו, בהיותו אחד ויחיד.
-`
-},
-    product14: {
-  title: `טבעת מגן דוד מהממת כסף סטרלינג משובצת אבן זירקון`,
-  desc: `
-טבעת מגן דוד כסף סטרלינג 925 עם אבן זירקון.<br>
-
-עדינה ומהממת ביופייה.<br>
-
-מגיעה במספר מידות ובשני צבעים לבחירה - כסף ורוז גולד.<br>
-
-הטבעת משובצת באבן זירקון שמוסיפה לה מראה יוקרתי ומרשים.<br>
-
-אינה משחירה או מחלידה, לא דוהה ולא מתקלפת.<br>
-
-לא אלרגנית.<br><br>
-
-אמר רבה בר שילא: דצלותא "מצמיח קרן ישועה" – דאפטרתא "מגן דוד".<br>
-
-"וְעָשִׂתִי לְךָ שֵׁם גָּדוֹל כְּשֵׁם הַגְּדֹלִים" (שמואל ב' ז', ט') – תני רב יוסף: זהו שאומרים "מגן דוד".<br>
-
-- תלמוד בבלי, מסכת פסחים, דף קי"ז, עמוד ב'
-`
-},
-    product15: {
-  title: `שרשרת שני חלקים מגן דוד חי`,
-  desc: `
-שרשרת מהממת בשני חלקים לגבר ולאשה.<br>
-
-תליון מגן דוד חי, מגיעה בשני צבעים - כסף וזהב.<br>
-
-עשויה סטנלי סטיל איכותי, לא משחירה ולא מתקלפת.<br>
-
-עמידה למים ואנטי אלרגנית.<br><br>
-
-אמר רבה בר שילא: דצלותא "מצמיח קרן ישועה" – דאפטרתא "מגן דוד".<br>
-
-"וְעָשִׂיתִי לְךָ שֵׁם גָּדוֹל כְּשֵׁם הַגְּדֹלִים" (שמואל ב' ז', ט') – תני רב יוסף: זהו שאומרים "מגן דוד".
-`
-},
-    product16: {
-  title: `שרשרת יוקרתית משובצת אבני זירקון`,
-  desc: `
-שרשרת מהממת וייחודית בעלת ברק ומראה יוקרתי, משובצת באבני זירקון ומשולבת תליונים של מגן דוד ו־"חי".<br>
-
-מגיעה בשתי וריאציות לבחירה:<br>
-
-קצרה - 35+10 ס"מ<br>
-
-ארוכה - 41+5 ס"מ<br>
-
-בנוסף מגיעה בצבעי זהב או כסף לבחירתכם.<br>
-
-השרשרת משולבת סטנלי סטיל ונחושת ונראית פשוט מהמם.
-`
-},
-    product17: {
-  title: `טבעת מגן דוד כסף סטרלינג 925 משובצת אבני זירקון`,
-  desc: `
-טבעת מגן דוד משובצת אבני זירקון.<br>
-
-מהממת ועדינה, מגיעה בשני צבעים - כסף וזהב.<br>
-
-עשויה מכסף סטרלינג 925 המבטיח עמידות והנאה לאורך זמן.<br>
-
-מגיעה במספר גדלים לבחירה.<br>
-
-לא משחירה, לא מחלידה, לא מתקלפת ולא דוהה.<br>
-
-אנטי אלרגנית.<br><br>
-
-אמר רבה בר שילא: דצלותא "מצמיח קרן ישועה" – דאפטרתא "מגן דוד".<br>
-
-"וְעָשִׂיתִי לְךָ שֵׁם גָּדוֹל כְּשֵׁם הַגְּדֹלִים" (שמואל ב' ז', ט') – תני רב יוסף: זהו שאומרים "מגן דוד".
-`
-},
-  };
-
-function openProductModal(productId){
-  const gallery = document.getElementById('productModalGallery');
-  const titleEl = document.getElementById('productModalTitle');
-  const descEl = document.getElementById('productModalDesc');
-  const data = productData[productId] || { title: '', desc: 'פרטים נוספים יעלו בקרוב.' };
-
-  titleEl.innerHTML = data.title;
-  descEl.innerHTML = data.desc;
-
-gallery.innerHTML = `
-    <img src="products-images/${productId}-1.jpg" alt="" onerror="this.style.display='none'">
-    <img src="products-images/${productId}-2.jpg" alt="" onerror="this.style.display='none'">
-    <img src="products-images/${productId}-3.jpg" alt="" onerror="this.style.display='none'">
-    <img src="products-images/${productId}-4.jpg" alt="" onerror="this.style.display='none'">
-    <img src="products-images/${productId}-5.jpg" alt="" onerror="this.style.display='none'">
-`;
-
-gallery.innerHTML += `
-  <video controls playsinline preload="metadata"
-    onerror="this.style.display='none'">
-    <source src="products-images/${productId}-video.mp4" type="video/mp4">
-  </video>
-`;
-
-  document.getElementById('productModalBackdrop').classList.add('open');
-  document.getElementById('productModal').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeProductModal(){
-  document.getElementById('productModalBackdrop').classList.remove('open');
-  document.getElementById('productModal').classList.remove('open');
-  document.getElementById('productModalGallery').innerHTML = '';
-  document.body.style.overflow = '';
-}
-</script>
-<script>
-document.querySelectorAll('.product-slider img').forEach(img => {
-  img.loading = 'lazy';
-  img.decoding = 'async';
-});
-</script>
-  <link rel="stylesheet" href="styles.css?v=95">
+<link rel="stylesheet" href="styles.css?v=95">
+  <script>
+  (()=>{
+    const media=matchMedia('(max-width: 1120px)');
+    const slot=document.querySelector('.mobile-help');
+    const controls=[document.getElementById('a11yFab'),document.querySelector('.float-whatsapp')];
+    const anchors=controls.map(el=>el.before(document.createComment('help'))||el.previousSibling);
+    const arrange=()=>controls.forEach((el,i)=>media.matches?slot.append(el):anchors[i].after(el));
+    arrange();
+    media.addEventListener('change',arrange);
+  })();
+  </script>
   <script src="catalog.js?v=currency-6"></script>
-<script type="module" src="store.js?v=pages-1"></script>
+<script type="module" src="store.js?v=collections-2"></script>
   <script src="price-safety.js?v=1"></script>
   <script src="cart-ui-fix.js?v=7"></script>
   <script src="store-analytics.js?v=2"></script>
