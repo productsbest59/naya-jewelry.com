@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {existsSync,readFileSync,writeFileSync,readdirSync,unlinkSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {getProducts} from '../api-module.js';
 const read=file=>readFileSync(file,'utf8').replaceAll('\r\n','\n');
 const origin='https://naya-jewelry.com/';
@@ -8,7 +8,21 @@ const catalog=(await getProducts()).filter(p=>p.active);
 if(!catalog.length || catalog.some(p=>! /^(?:[a-f\d]{8}-[a-f\d-]{27})$/i.test(p.id)))throw Error('Unexpected catalog');
 const ids=new Set(catalog.map(p=>p.id));
 const judaica=p=>['judaica','other'].includes(p.category);
-const path=p=>'product-'+p.id+'.html';
+const legacy=p=>'product-'+p.id+'.html';
+const routes=existsSync('product-routes.json')?JSON.parse(read('product-routes.json')):{};
+const reserved=new Set(Object.values(routes));
+for(const p of catalog){
+  if(routes[p.id])continue;
+  const slug=(p.nameHe||p.nameEn||p.sku).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,75).replace(/^-|-$/g,'')||'naya';
+  let file='product-'+slug+'.html';
+  if(reserved.has(file))file='product-'+slug+'-'+p.id.slice(0,8)+'.html';
+  routes[p.id]=file;
+  reserved.add(file);
+}
+writeFileSync('product-routes.json',JSON.stringify(routes,null,2)+'\n');
+const path=p=>routes[p.id];
+const urlPath=p=>encodeURIComponent(path(p));
 const home=read('index.html');
 function section(start,end){
   const a=home.indexOf(start),b=home.indexOf(end,a);
@@ -44,7 +58,7 @@ function summaryFor(p,name,description){
 function page(p){
   const name=p?.nameHe||p?.nameEn||'NAYA';
   const title=escape(name)+' | NAYA Fine Jewelry';
-  const url=p?origin+path(p):'';
+  const url=p?origin+urlPath(p):'';
   const description=(p?.descriptionHe||p?.descriptionEn||name).replace(/<[^>]*>/g,' ').replace(/&nbsp;|\s+/g,' ').trim();
   const summary=p?summaryFor(p,name,description):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
@@ -87,17 +101,23 @@ function page(p){
   return shell.replace('<!-- META -->',()=>meta).replace('<!-- PRODUCT -->',()=>body);
 }
 const previous=read('sitemap.xml');
-const dates=new Map([...previous.matchAll(/<loc>[^<]*\/(product-[a-f0-9-]+\.html)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
+const dates=new Map([...previous.matchAll(/<loc>[^<]*\/(product-[^/<]+\.html)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
 const today=new Date().toISOString().slice(0,10);
 for(const p of catalog){
   const file=path(p),html=page(p);
-  if(!dates.has(file)||!existsSync(file)||read(file)!==html)dates.set(file,today);
+  if(!dates.has(urlPath(p))||!existsSync(file)||read(file)!==html)dates.set(urlPath(p),today);
   writeFileSync(file,html);
+  if(existsSync(legacy(p))){
+    const target=origin+urlPath(p);
+    writeFileSync(legacy(p),`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${escape(p.nameHe)}</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><a href="${target}">${escape(p.nameHe)}</a></body></html>`);
+  }
 }
 writeFileSync('product.html',page(null));
-for(const file of readdirSync('.')){
-  const match=file.match(/^product-([a-f0-9-]{36})\.html$/);
-  if(match&&!ids.has(match[1])&&read(file).includes('id="productPage"'))unlinkSync(file);
+for(const [id,file] of Object.entries(routes)){
+  if(ids.has(id))continue;
+  for(const old of [file,legacy({id})]){
+    if(/^product-[\p{L}\p{N}-]+\.html$/u.test(old)&&existsSync(old))unlinkSync(old);
+  }
 }
 for(const file of ['index.html','judaica.html']){
   const links=catalog.filter(p=>judaica(p)===(file==='judaica.html')).map(p=>
@@ -107,7 +127,7 @@ for(const file of ['index.html','judaica.html']){
   if(!pattern.test(source))throw Error('Missing product grid');
   writeFileSync(file,source.replace(pattern,(_,start)=>start+'\n'+links+'\n</section>'));
 }
-const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[a-f0-9-]+\.html<\/loc>.*\n/gm,'');
-writeFileSync('sitemap.xml',sitemap.replace('</urlset>',catalog.map(p=>`  <url><loc>${origin}${path(p)}</loc><lastmod>${dates.get(path(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
+const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[^/<]+\.html<\/loc>.*\n/gm,'');
+writeFileSync('sitemap.xml',sitemap.replace('</urlset>',catalog.map(p=>`  <url><loc>${origin}${urlPath(p)}</loc><lastmod>${dates.get(urlPath(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
 console.log('Published files generated:',catalog.length,'including Judaica/other:',catalog.filter(judaica).length);
 
