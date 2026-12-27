@@ -1,3 +1,4 @@
+import {defaultSummary} from '../seo-summary.js';
 import {trail,related,benefits,share} from './shop-sections.mjs';
 import {buildCollections} from './collections.mjs';
 import {combinedSizeOptions,productVideoSource} from '../product-options.js';
@@ -56,24 +57,15 @@ function summaryFor(p,name,description){
   const saved=summaries[p.id];
   const source=createHash('sha256').update(name+'\n'+description).digest('hex');
   if(saved?.source===source)return saved.summary;
-  const prefix=name+' | NAYA. ';
-  const sentences=description.match(/[^.!?]+[.!?]+(?=\s|$)/gu)||[];
-  let text=description.startsWith(name)&&sentences.length?'':prefix;
-  for(const sentence of sentences){
-    const next=(text.trim()+' '+sentence.trim()).trim();
-    if(next.length>160)break;
-    text=next;
-  }
-  if(text.trim() && text!==prefix)return text.trim();
-  return prefix+'צפו בתמונות, במחיר ובפרטי המוצר בחנות '+(judaica(p)?'היודאיקה':'התכשיטים')+' של נאיה והזמינו אונליין.';
+  return defaultSummary(name,description,judaica(p));
 }
 function page(p){
   const name=p?.nameHe||p?.nameEn||'NAYA';
-  const title=escape(name)+' | NAYA Fine Jewelry';
+  const title=escape(p?.seoTitle?.trim()||name+' | NAYA Fine Jewelry');
   const url=p?origin+urlPath(p):'';
   const rawDescription=(p?.descriptionHe||p?.descriptionEn||name).replace(/<[^>]*>/g,' ').replace(/&nbsp;|\s+/g,' ').trim();
   const description=rawDescription.replaceAll('סטנלי סטיל','פלדת אל־חלד');
-  const summary=p?summaryFor(p,name,rawDescription).replaceAll('סטנלי סטיל','פלדת אל־חלד'):'';
+  const summary=p?.seoDescription?.trim()||(p?summaryFor(p,name,rawDescription).replaceAll('סטנלי סטיל','פלדת אל־חלד'):'');
   const video=p?productVideoSource(p):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
