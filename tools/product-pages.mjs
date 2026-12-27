@@ -43,8 +43,8 @@ function section(start,end){
 }
 const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
-  .replace('<div class="header">','<a class="compact-brand" href="/">')
-  .replace(/<img class="header-complete-logo"[^>]*>\s*<\/div>/,'<img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
+  .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
+  .replace('<link rel="stylesheet" href="naya-banner.css?v=1">\n','')
   .replace(/<script[^>]*src="gallery-store.js[^>]*><\/script>/,'')
   .replace('<nav class="main-menu-links">','<nav class="main-menu-links"><a href="/" data-he="דף הבית" data-en="Home">דף הבית</a>')
   .replace(/<script[^>]*src="price-safety.js[^>]*><\/script>/,'')

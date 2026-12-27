@@ -1,0 +1,52 @@
+/* Keep the mark at its original aspect ratio. Anchor the foliage to the edges. */
+.naya-banner {
+  --art: url("naya-banner-desktop.webp");
+  --wing: min(36%, 480px);
+  height: 200px;
+  position: relative;
+  background: #080706;
+  overflow: hidden;
+}
+.naya-banner::before, .naya-banner::after, .naya-banner span {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  background: var(--art) center / auto 100% no-repeat;
+}
+.naya-banner span { inset-inline: 0; }
+.naya-banner::before, .naya-banner::after {
+  width: var(--wing);
+  z-index: 1;
+}
+.naya-banner::before {
+  left: 0;
+  background-position: left center;
+  mask-image: linear-gradient(to right, black 78%, transparent);
+}
+.naya-banner::after {
+  right: 0;
+  background-position: right center;
+  mask-image: linear-gradient(to left, black 78%, transparent);
+}
+@media (max-width: 1120px) {
+  .container:has(> .naya-banner) { padding-top: 58px !important; }
+}
+@media (min-width:1321px) {
+  .container:has(> .naya-banner) { container-type:normal; }
+  .naya-banner { margin-inline:calc(660px - 50vw); }
+}
+@media (max-width: 767px) {
+  .naya-banner {
+    --art: url("naya-banner-mobile.webp");
+    --wing: 130px;
+    height: 125px;
+    background: black;
+  }
+  .naya-banner span { max-width: 390px; margin: auto; }
+}
+@media (min-width:391px) and (max-width:767px) {
+  .naya-banner span { mask-image: linear-gradient(to right,transparent 23%,black 35% 65%,transparent 77%); }
+}
+@media (max-width:390px) {
+  .naya-banner::before, .naya-banner::after { content: none; }
+}
