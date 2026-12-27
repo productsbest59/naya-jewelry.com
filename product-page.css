@@ -48,3 +48,10 @@ dialog.naya-viewer::backdrop{background:#000b}
 .naya-viewer>button{position:absolute;top:max(10px,env(safe-area-inset-top));right:14px}
 .naya-viewer>div:not([hidden]){display:flex;align-items:center;gap:20px;font:16px Arial}
 .naya-viewer button:focus-visible,.naya-enlarge:focus-visible{outline:3px solid white;outline-offset:2px}
+
+dialog.naya-viewer[open]{justify-content:flex-start;padding: max(66px,calc(env(safe-area-inset-top) + 58px)) 0 max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+.naya-viewer .zoom-stage{width:100%;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;cursor:grab;display:grid;place-items:safe center;scrollbar-width:thin}
+.naya-viewer .zoom-stage:active{cursor:grabbing}
+.naya-viewer .zoom-stage img{max-width:none!important;max-height:none!important;display:block;user-select:none;-webkit-user-drag:none}
+.naya-viewer button:disabled{opacity:.4;cursor:default}
+.naya-viewer>div:not([hidden]){gap:clamp(6px,3vw,18px);direction:ltr}

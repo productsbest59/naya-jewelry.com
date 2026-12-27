@@ -1,6 +1,6 @@
 import {productUrl} from './product-links.js?v=2';
 const productPage=document.querySelector('#productPage');
-import {setupZoom} from './product-zoom.js?v=1';
+import {setupZoom} from './product-zoom.js?v=2';
 const shortId=new URLSearchParams(location.search).get('p');
 let pageId=productPage && (productPage.dataset.product || new URLSearchParams(location.search).get('id'));
 const backLink=document.querySelector('#productBack');
