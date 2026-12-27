@@ -9,7 +9,7 @@
 #form .seo-box textarea{height:88px;min-height:72px}
 #form .seo-box .seo-preview{background:white;color:#444;padding:14px;border-radius:10px;overflow-wrap:anywhere;font:15px/1.5 Arial}
 #form #seoHeading{display:block;color:#1a0dab;font-size:19px}
-#form #seoReset{justify-self:start;cursor:pointer;color:inherit;background:transparent;border:1px solid #bb9749;border-radius:8px;padding:8px}
+#form #seoReset,#form #tagsReset{justify-self:start;cursor:pointer;color:inherit;background:transparent;border:1px solid #bb9749;border-radius:8px;padding:8px}
 </style></head>
 <body>
   <header class="site-head product-admin-header"><img class="brand" src="../logo trans.webp" alt="Naya"><div class="head-actions"><button id="add" class="button" type="button">+ מוצר חדש</button><button id="addGalleryHeader" class="button" type="button" disabled>+ תמונת מודל</button><a class="button secondary" href="index.html">תצוגת החנות</a></div></header>
@@ -26,8 +26,8 @@
 <label class="field">כותרת לגוגל (SEO Title)<input name="seoTitle" dir="auto"></label>
 <label class="field">תיאור לגוגל (SEO Description)<textarea name="seoDescription" dir="auto"></textarea></label>
 <small id="seoCount"></small><button type="button" id="seoReset">חזרה לכותרת ולתיאור האוטומטיים</button>
-<label class="field">תגיות לחיפוש בחנות<input name="seoTags" placeholder="לדוגמה מגן דוד, יודאיקה, מתנה לחג"></label>
-<small>תצוגה מקדימה משוערת בגוגל</small>
+<label class="field">תגיות לחיפוש בחנות<textarea name=seoTags dir=auto></textarea></label>
+<small>התגיות נוצרות אוטומטית. אפשר לערוך אותן ולהפריד בפסיקים.</small><button type=button id=tagsReset>יצירת תגיות מחדש</button><small>תצוגה מקדימה משוערת בגוגל</small>
 <div class="seo-preview"><small dir="ltr">naya-jewelry.com</small><b id="seoHeading"></b><div id="seoSnippet"></div></div>
 </section>
 <div class="field full explicit-editor-row editor-row-five price-fields-row"><label class="field identity-field"><span>מק״ט</span><input name="sku" required></label><label class="field identity-field"><span>קטגוריה</span><select name="category"><option value="necklaces">שרשראות</option><option value="rings">טבעות</option><option value="bracelets">צמידים</option><option value="earrings">עגילים</option><option value="judaica">יודאיקה</option><option value="other">שונות</option></select></label><label class="field price-field"><span>מחיר</span><input name="regularPrice" type="number" min="0" step="0.01" required></label><label class="field price-field"><span>מחיר מבצע - אופציונלי</span><input name="price" type="number" min="0" step="0.01" placeholder="להשאיר ריק כשאין מבצע"></label></div>
@@ -39,6 +39,6 @@
     </div>
     <div class="modal-actions"><div id="formStatus" class="status form-status" role="status" aria-live="polite"></div><button type="button" id="cancel" class="button secondary">ביטול</button><button class="button">שמירה</button></div>
   </form></div>
-  <script src="catalog.js?v=currency-6"></script><script src="admin.js?v=seo1"></script>
+  <script src="catalog.js?v=currency-6"></script><script src="admin.js?v=seo2"></script>
 </body>
 </html>
