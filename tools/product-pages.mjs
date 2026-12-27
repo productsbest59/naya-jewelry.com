@@ -6,7 +6,7 @@ function options(label,key,values){
  return '<label><select required name="'+key+'" aria-label="'+label+'"><option value="">'+label+'</option>'+values.map(v=>'<option value="'+escape(v)+'">'+escape(String(v).replaceAll('סטנלי סטיל','פלדת אל־חלד'))+'</option>').join('')+'</select></label>';
 }
 import {createHash} from 'node:crypto';
-import {existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+import {mkdirSync,existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {getProducts} from '../api-module.js';
 const read=file=>readFileSync(file,'utf8').replaceAll('\r\n','\n');
 const origin='https://naya-jewelry.com/';
@@ -29,6 +29,10 @@ for(const p of catalog){
 }
 writeFileSync('product-routes.json',JSON.stringify(routes,null,2)+'\n');
 const path=p=>routes[p.id];
+mkdirSync('p',{recursive:true});
+const short=id=>'p/'+id.slice(0,8)+'.html';
+if(new Set(Object.keys(routes).map(short)).size!==Object.keys(routes).length)throw Error('Short link collision');
+const lookup=Object.fromEntries(catalog.map(p=>[p.id,path(p)]));
 const urlPath=p=>encodeURIComponent(path(p));
 const home=read('index.html');
 function section(start,end){
@@ -46,7 +50,7 @@ const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=4"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=5"></head>');
 const summaries=JSON.parse(read('tools/product-meta.json'));
 function summaryFor(p,name,description){
   const saved=summaries[p.id];
@@ -89,7 +93,7 @@ function page(p){
     <a href="/" data-he="דף הבית" data-en="Home">דף הבית</a>
   </nav>
   ${trail(p,url,origin)}
-  <main id="productPage" data-product="${p?.id||''}">
+  <main id="productPage" data-share="${p?'/'+short(p.id):''}" data-product="${p?.id||''}">
     <article class="product-detail-card">
       <div class="product-detail-gallery">
         <img fetchpriority="high" class="product-detail-main" ${images.length?'src="'+escape(images[0])+'"':''} alt="${escape(name)}">
@@ -119,12 +123,19 @@ function page(p){
         </script>
         ${benefits}
         <div class="product-description">${escape(description)}</div>
-        ${share(url,name)}
+        ${share(p?origin+short(p.id):'',name)}
       </div>
     </article>
     ${related(p,catalog,path)}
   </main>`;
-  return shell.replace('<!-- META -->',()=>meta).replace('<!-- PRODUCT -->',()=>body).replace(/^[ \t]+$/gm,'');
+  const redirect=p?'':`<script>
+    const routes=${JSON.stringify(lookup)};
+    const params=new URLSearchParams(location.search);
+    const key=params.get('id')||params.get('p');
+    const matches=Object.keys(routes).filter(id=>id===key||(key?.length===8&&id.startsWith(key)));
+    if(matches.length===1)location.replace('/'+routes[matches[0]]);
+  </script>`;
+  return shell.replace('<!-- META -->',()=>meta+redirect).replace('<!-- PRODUCT -->',()=>body).replace(/^[ \t]+$/gm,'');
 }
 const previous=read('sitemap.xml');
 const dates=new Map([...previous.matchAll(/<loc>[^<]*\/(product-[^/<]+\.html)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
@@ -133,6 +144,11 @@ for(const p of catalog){
   const file=path(p),html=page(p);
   if(!dates.has(urlPath(p))||!existsSync(file)||read(file)!==html)dates.set(urlPath(p),today);
   writeFileSync(file,html);
+  const destination=origin+urlPath(p);
+  const tags=html.match(/<meta property="og:[^>]+>/g).join('\n');
+  writeFileSync(short(p.id),`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${escape(p.nameHe)} | NAYA</title>
+    <link rel="canonical" href="${destination}">${tags}
+    <meta http-equiv="refresh" content="0;url=${destination}"></head><body><a href="${destination}">${escape(p.nameHe)}</a></body></html>`);
   if(existsSync(legacy(p))){
     const target=origin+urlPath(p);
     writeFileSync(legacy(p),`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${escape(p.nameHe)}</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><a href="${target}">${escape(p.nameHe)}</a></body></html>`);
@@ -141,6 +157,7 @@ for(const p of catalog){
 writeFileSync('product.html',page(null));
 for(const [id,file] of Object.entries(routes)){
   if(ids.has(id))continue;
+  if(/^[a-f0-9]{8}-/.test(id)&&existsSync(short(id)))unlinkSync(short(id));
   for(const old of [file,legacy({id})]){
     if(/^product-[\p{L}\p{N}-]+\.html$/u.test(old)&&existsSync(old))unlinkSync(old);
   }

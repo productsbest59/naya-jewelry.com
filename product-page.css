@@ -36,3 +36,15 @@
   padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
 }
 #mainMenu .main-menu-links > * {flex:none}
+
+#productPage .naya-enlarge{display:block;position:relative;cursor:zoom-in;width:100%;padding:0;border:0;background:transparent}
+#productPage .naya-enlarge svg{position:absolute;bottom:10px;right:10px;color:#ffe298;background:#120e09e8;border:1px solid #d5ae60;border-radius:50%;box-sizing:content-box;padding:9px;box-shadow:0 2px 8px #0006}
+html:has(.naya-viewer[open]){overflow:hidden}
+dialog.naya-viewer{margin:auto;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;background:#080604f5;color:#fff}
+dialog.naya-viewer[open]{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+dialog.naya-viewer::backdrop{background:#000b}
+.naya-viewer img{max-width:96vw;max-height:calc(100% - 144px);object-fit:contain;width:auto;height:auto}
+.naya-viewer button{background:#15110d;color:#ffe298;border:1px solid #d5ae60;border-radius:50%;width:46px;height:46px;padding:0;font:32px/1 Arial;cursor:pointer}
+.naya-viewer>button{position:absolute;top:max(10px,env(safe-area-inset-top));right:14px}
+.naya-viewer>div:not([hidden]){display:flex;align-items:center;gap:20px;font:16px Arial}
+.naya-viewer button:focus-visible,.naya-enlarge:focus-visible{outline:3px solid white;outline-offset:2px}

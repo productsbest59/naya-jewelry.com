@@ -27,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- index.html judaica.html sitemap.xml product-routes.json product.html 'product-*.html' 'category-*.html'
+          git add -- p/ index.html judaica.html sitemap.xml product-routes.json product.html 'product-*.html' 'category-*.html'
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

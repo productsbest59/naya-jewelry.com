@@ -1,4 +1,4 @@
-import {productUrl} from './product-links.js';
+import {productUrl} from './product-links.js?v=2';
 import {getModelGallery,getProducts} from './api-module.js';
 
 const gallery=document.querySelector('#modelGallery .model-gallery');
@@ -11,7 +11,7 @@ function modelAlt(item){const product=products.find(product=>String(product.id)=
 function productLinkLabel(item){const product=products.find(product=>String(product.id)===String(item.productId)),name=currentLanguage==='en'?(product?.nameEn||product?.nameHe):product?.nameHe;return name?(currentLanguage==='en'?`View ${name}`:`לצפייה ב${name}`):linkText()}
 function render(items){
   if(!gallery||!items.length)return;
-  gallery.innerHTML=items.filter(item=>item.active!==false).map(item=>`<figure><img src="${item.image}" alt="${escapeHtml(modelAlt(item))}" loading="lazy">${products.some(p=>p.active&&p.id===item.productId)?`<a class="model-product-link" href="${productUrl(item.productId)}" aria-label="${escapeHtml(productLinkLabel(item))}">${linkText()}</a>`:''}</figure>`).join('');
+  gallery.innerHTML=items.filter(item=>item.active!==false).map(item=>`<figure><img src="${item.image}" alt="${escapeHtml(modelAlt(item))}" loading="lazy">${products.some(p=>p.active&&p.id===item.productId)?`<a class="model-product-link" href="${productUrl(item.productId,products.find(p=>p.id===item.productId))}" aria-label="${escapeHtml(productLinkLabel(item))}">${linkText()}</a>`:''}</figure>`).join('');
 }
 
 let galleryItems=[],products=[];

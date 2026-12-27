@@ -1,6 +1,8 @@
-import {productUrl} from './product-links.js';
+import {productUrl} from './product-links.js?v=2';
 const productPage=document.querySelector('#productPage');
-const pageId=productPage && (productPage.dataset.product || new URLSearchParams(location.search).get('id'));
+import {setupZoom} from './product-zoom.js?v=1';
+const shortId=new URLSearchParams(location.search).get('p');
+let pageId=productPage && (productPage.dataset.product || new URLSearchParams(location.search).get('id'));
 const backLink=document.querySelector('#productBack');
 if(backLink && document.referrer && new URL(document.referrer).origin===location.origin && history.length>1){
   backLink.addEventListener('click',event=>{
@@ -15,7 +17,11 @@ const storeScope=document.body.dataset.storeScope==='non-jewelry'?'non-jewelry':
 const requestedCategory=document.body.dataset.collection||new URLSearchParams(location.search).get('category')||'';
 if(categoryEl&&requestedCategory&&[...categoryEl.options].some(option=>option.value===requestedCategory))categoryEl.value=requestedCategory;
 const CART_KEY='naya_new_store_cart_v2',RATE_KEY='naya_usd_ils_rate';let products=[],productsLoaded=false,cart=JSON.parse(localStorage.getItem(CART_KEY)||'{}'),language=localStorage.getItem('naya_store_language')||'he',usdRate=Number(localStorage.getItem(RATE_KEY))||null,promotionEnabled=true;
-import('./api-module.js?v=currency-9').then(api=>api.getProducts()).then(remote=>{products=(productPage||remote.length?remote:NayaCatalog.get()).map(mergeProductSizes);productsLoaded=true;renderProducts();renderCart()}).catch(()=>{if(productPage){const button=productPage.querySelector('.product-detail-add');if(!button)return;button.disabled=true;button.removeAttribute('aria-busy');button.textContent=t('add');productPage.querySelector('.product-status').textContent=language==='he'?'לא ניתן לטעון אפשרויות רכישה כרגע. נסו לרענן את הדף.':'Unable to load purchase options. Please refresh.';return}products=NayaCatalog.get().map(mergeProductSizes);productsLoaded=true;renderProducts();renderCart()});
+import('./api-module.js?v=currency-9').then(api=>api.getProducts()).then(remote=>{products=(productPage||remote.length?remote:NayaCatalog.get()).map(mergeProductSizes);if(productPage&&!pageId&&/^[a-f0-9]{8}$/.test(shortId)){
+ const hits=products.filter(p=>p.id.startsWith(shortId));
+ if(hits.length===1)pageId=hits[0].id;
+}
+productsLoaded=true;renderProducts();renderCart()}).catch(()=>{if(productPage){const button=productPage.querySelector('.product-detail-add');if(!button)return;button.disabled=true;button.removeAttribute('aria-busy');button.textContent=t('add');productPage.querySelector('.product-status').textContent=language==='he'?'לא ניתן לטעון אפשרויות רכישה כרגע. נסו לרענן את הדף.':'Unable to load purchase options. Please refresh.';return}products=NayaCatalog.get().map(mergeProductSizes);productsLoaded=true;renderProducts();renderCart()});
 import('./api-module.js?v=currency-9').then(api=>api.getPromotionSettings()).then(settings=>{promotionEnabled=settings.enabled;renderCart()}).catch(()=>{promotionEnabled=true;renderCart()});
 const languageButton=document.querySelector('#langToggle');
 document.querySelector('#checkout').addEventListener('click',e=>{e.stopImmediatePropagation();location.href='checkout.html'},true);
@@ -69,6 +75,10 @@ function renderProducts(){
     }
     if(['judaica','other'].includes(product.category))backLink.href='/judaica.html#products';
     openProduct(product);
+    if(!productPage.dataset.share){
+      document.title=productPage.querySelector('h1').textContent+' | NAYA Fine Jewelry';
+      updateShare();
+    }
     return;
   }
 if(!productsLoaded){if(productsEl.querySelector('[data-page-id]'))return;productsEl.innerHTML=`<div class="empty">${language==='he'?'טוען מוצרים...':'Loading products...'}</div>`;return}const q=searchEl.value.trim().toLowerCase(),cat=categoryEl.value,isNonJewelry=product=>['judaica','other'].includes(product.category),inStore=product=>storeScope==='non-jewelry'?isNonJewelry(product):!isNonJewelry(product);const list=products.filter(p=>p.active&&inStore(p)&&(!cat||p.category===cat)&&(!q||p.nameHe.toLowerCase().includes(q)||p.nameEn.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)));
@@ -76,7 +86,7 @@ const sort=document.getElementById('sortPrice')?.value;
 if(sort)list.sort((a,b)=>(sort==='asc'?1:-1)*(a.price-b.price));
 const count=document.getElementById('resultCount');
 if(count)count.textContent=language==='he'?(list.length===1?'מוצר אחד':list.length+' מוצרים'):(list.length===1?'1 product':list.length+' products');
-productsEl.innerHTML=list.length?list.map(p=>`<article class="product" data-product="${p.id}"><a class="product-image-wrap" style="display:block" href="${productUrl(p.id)}"><img src="${p.images[0]}" alt="${escapeHtml(productImageAlt(p))}" loading="lazy"><span class="product-info-badge" aria-hidden="true">i</span></a><div class="product-body"><h2><a style="color:inherit;text-decoration:none" href="${productUrl(p.id)}">${escapeHtml(language==="he"?p.nameHe:p.nameEn||p.nameHe)}</a></h2><div class="variant-fields">${variantSelect(t('color'),'color',p.colors)}${variantSelect(t('size'),'size',p.sizes)}</div><div class="price-row"><div class="card-prices">${p.regularPrice>p.price?`<span class="old">${money(p.regularPrice,p)}</span>`:''}<span class="price">${money(p.price,p)}</span></div><button type="button" class="product-cart-add add" data-id="${p.id}" aria-label="${t('add')}" title="${t('add')}"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3l3 14h13M7 9h9M24 13l-2 3H9"/><circle cx="11" cy="23" r="1.3"/><circle cx="21" cy="23" r="1.3"/><path d="M22 3v8M18 7h8"/></svg><span class="product-cart-count" hidden aria-hidden="true"></span></button></div></div></article>`).join(''):`<div class="empty">${t('empty')}</div>`;updateProductCartCounts()}
+productsEl.innerHTML=list.length?list.map(p=>`<article class="product" data-product="${p.id}"><a class="product-image-wrap" style="display:block" href="${productUrl(p.id,p)}"><img src="${p.images[0]}" alt="${escapeHtml(productImageAlt(p))}" loading="lazy"><span class="product-info-badge" aria-hidden="true">i</span></a><div class="product-body"><h2><a style="color:inherit;text-decoration:none" href="${productUrl(p.id,p)}">${escapeHtml(language==="he"?p.nameHe:p.nameEn||p.nameHe)}</a></h2><div class="variant-fields">${variantSelect(t('color'),'color',p.colors)}${variantSelect(t('size'),'size',p.sizes)}</div><div class="price-row"><div class="card-prices">${p.regularPrice>p.price?`<span class="old">${money(p.regularPrice,p)}</span>`:''}<span class="price">${money(p.price,p)}</span></div><button type="button" class="product-cart-add add" data-id="${p.id}" aria-label="${t('add')}" title="${t('add')}"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3l3 14h13M7 9h9M24 13l-2 3H9"/><circle cx="11" cy="23" r="1.3"/><circle cx="21" cy="23" r="1.3"/><path d="M22 3v8M18 7h8"/></svg><span class="product-cart-count" hidden aria-hidden="true"></span></button></div></div></article>`).join(''):`<div class="empty" style="grid-column:1/-1;text-align:center;width:100%;box-sizing:border-box">${cat==='earrings'&&!q?(language==='he'?'קולקציית העגילים תעלה בקרוב':'Our earring collection is coming soon'):t('empty')}</div>`;updateProductCartCounts()}
 function renderCart(){updateProductCartCounts();
   for(const item of Object.values(cart)){const product=products.find(p=>p.id===item.productId);if(product&&Number(item.price)===0)item.price=selectedPrice(product,item)}
   const validItems=Object.entries(cart).map(([key,item])=>({key,item,product:products.find(product=>product.id===item.productId)})).filter(line=>line.product);
@@ -125,7 +135,7 @@ productPage?.addEventListener('click',e=>{const toggle=e.target.closest('.watch-
    return;
  }
  const preview=e.target.closest('.product-detail-video-preview');if(preview){const video=productPage.querySelector('.product-detail-video');if(!video.dataset.source)return;preview.hidden=true;video.muted=true;if(!video.getAttribute('src'))video.src=video.dataset.source;video.play().catch(()=>{preview.hidden=false});return}const add=e.target.closest('.product-detail-add');if(add){const p=products.find(x=>x.id===productPage.dataset.product),selects=[...productPage.querySelectorAll('.product-detail-options select')];if(requireOptions(selects))return;const choice=Object.fromEntries(selects.map(s=>[s.name,s.value])),key=[p.id,choice.color,choice.size,choice.style].filter(Boolean).join('::');cart[key]??={productId:p.id,qty:0,...choice,price:selectedPrice(p,choice),image:imageForColor(p,choice.color)};cart[key].qty+=1;saveCart();drawer.classList.add('open');return}const thumb=e.target.closest('[data-detail-image]');if(thumb){const selected=thumb.querySelector('img'),main=productPage.querySelector('.product-detail-main');main.src=selected.src;main.alt=selected.alt;productPage.querySelectorAll('[data-detail-image]').forEach(x=>x.classList.toggle('active',x===thumb));return}});
-productsEl?.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b){if(e.target.closest('select,a,label'))return;const card=e.target.closest('[data-product]');if(card)location.assign(productUrl(card.dataset.product));return}const card=b.closest('[data-product]'),p=products.find(x=>x.id===b.dataset.id),selects=[...card.querySelectorAll('select')];if(requireOptions(selects))return;const choice=Object.fromEntries(selects.map(s=>[s.name,s.value])),key=[p.id,choice.color,choice.size,choice.style].filter(Boolean).join('::');cart[key]??={productId:p.id,qty:0,...choice,price:selectedPrice(p,choice),image:imageForColor(p,choice.color)};cart[key].qty+=1;saveCart();drawer.classList.add('open')});
+productsEl?.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b){if(e.target.closest('select,a,label'))return;const card=e.target.closest('[data-product]');if(card)location.assign(productUrl(card.dataset.product,products.find(p=>p.id===card.dataset.product)));return}const card=b.closest('[data-product]'),p=products.find(x=>x.id===b.dataset.id),selects=[...card.querySelectorAll('select')];if(requireOptions(selects))return;const choice=Object.fromEntries(selects.map(s=>[s.name,s.value])),key=[p.id,choice.color,choice.size,choice.style].filter(Boolean).join('::');cart[key]??={productId:p.id,qty:0,...choice,price:selectedPrice(p,choice),image:imageForColor(p,choice.color)};cart[key].qty+=1;saveCart();drawer.classList.add('open')});
 document.querySelector('#cartLines').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const {key,action}=b.dataset,item=cart[key];if(action==='plus')item.qty+=1;if(action==='minus')item.qty=Math.max(item.qty-1,0);if(action==='remove'||item.qty===0)delete cart[key];saveCart()});
 productsEl?.addEventListener('change',event=>{const select=event.target.closest('.variant-fields select');if(!select)return;const card=select.closest('[data-product]'),product=products.find(item=>item.id===card?.dataset.product),choice=Object.fromEntries([...card.querySelectorAll('.variant-fields select')].map(item=>[item.name,item.value])),image=card?.querySelector('.product-image-wrap>img');if(product&&image&&select.name==='color')image.src=imageForColor(product,select.value);if(product)card.querySelector('.price').textContent=money(selectedPrice(product,choice),product)});
 productPage?.addEventListener('change',event=>{const select=event.target.closest('.product-detail-options select');if(!select||!productsLoaded)return;const product=products.find(item=>item.id===productPage.dataset.product),choice=Object.fromEntries([...productPage.querySelectorAll('.product-detail-options select')].map(item=>[item.name,item.value])),src=product&&imageForColor(product,choice.color);if(src&&select.name==='color'){productPage.querySelector('.product-detail-main').src=src;productPage.querySelectorAll('[data-detail-image]').forEach(button=>button.classList.toggle('active',button.querySelector('img').src===new URL(src,location.href).href))}if(product)productPage.querySelector('.product-detail-price').textContent=money(selectedPrice(product,choice),product)});
@@ -167,9 +177,17 @@ function requireOptions(selects){
   return true;
 }
 
+function shareLink(){
+  if(productPage?.dataset.share)return new URL(productPage.dataset.share,location.origin).href;
+  return pageId?location.origin+'/product.html?p='+pageId.slice(0,8):location.href;
+}
+function updateShare(){
+ const wa=document.getElementById('shareWa');
+ if(wa)wa.href='https://wa.me/?text='+encodeURIComponent((productPage.querySelector('h1')?.textContent||'NAYA')+' '+shareLink());
+}
 const copyUrl=document.getElementById('copyUrl');
 copyUrl?.addEventListener('click',async()=>{
-  const link=document.querySelector('link[rel="canonical"]')?.href||location.href;
+  const link=shareLink();
   const status=document.getElementById('copyStatus');
   try{
     await navigator.clipboard.writeText(link);
@@ -177,11 +195,7 @@ copyUrl?.addEventListener('click',async()=>{
   }catch{window.prompt(language==='he'?'העתקת קישור':'Copy link',link)}
 });
 if(productPage){
- const wa=document.getElementById('shareWa');
- const updateShare=()=>{
-   const link=document.querySelector('link[rel="canonical"]')?.href||location.href;
-   wa.href='https://wa.me/?text='+encodeURIComponent(document.querySelector('#productPage h1')?.textContent+' '+link);
- };
+ setupZoom(productPage,()=>language);
  updateShare();
  document.addEventListener('naya-language-change',updateShare);
 }

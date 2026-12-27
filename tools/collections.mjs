@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,existsSync,unlinkSync} from 'node:fs';
 import {groups,categoryFile,toolbar,navigation} from './shop-sections.mjs';
 export function buildCollections(catalog,origin,path,escape){
- const keys=Object.keys(groups).filter(k=>k!=='other'&&(k==='judaica'||catalog.some(p=>p.category===k)));
+ const keys=Object.keys(groups).filter(k=>k!=='other'&&(k==='judaica'||k==='earrings'||catalog.some(p=>p.category===k)));
  const categories=keys.filter(k=>k!=='judaica');
  const read=f=>readFileSync(f,'utf8').replaceAll('\r\n','\n');
  const home=read('index.html');
@@ -29,7 +29,8 @@ export function buildCollections(catalog,origin,path,escape){
   html=html.replace(/(?:<nav class="collection-links"[\s\S]*?<\/nav>\s*)?<section class="store-toolbar"[^>]*>[\s\S]*?<\/section>/,
     navigation(keys,k)+'\n<section class="store-toolbar" id="catalog"><input id="search" type="search" placeholder="חיפוש מוצר" aria-label="Search / חיפוש">'+toolbar(keys,k,items)+'</section>')
     .replace(/(<section id="products"[^>]*>)[\s\S]*?<\/section>/,(_,start)=>start+'\n'+links+'\n</section>');
+  if(k==='earrings'&&!items.length)html=html.replace('content="index, follow"','content="noindex, follow"');
   writeFileSync(file,k && k!=='judaica'?html.replace(/^[ \t]+$/gm,''):html);
  }
- return categories.map(k=>`  <url><loc>${origin}${categoryFile(k)}</loc></url>\n`).join('');
+ return categories.filter(k=>catalog.some(p=>p.category===k)).map(k=>`  <url><loc>${origin}${categoryFile(k)}</loc></url>\n`).join('');
 }
