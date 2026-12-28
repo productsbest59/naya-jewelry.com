@@ -69,7 +69,7 @@ function page(p){
   const video=p?productVideoSource(p):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
-    offers:{'@type':'Offer',url,price:p.price,priceCurrency:'ILS'}};
+    offers:{'@type':'Offer',url,price:p.price,priceCurrency:'ILS',availability:'https://schema.org/InStock'}};
   const meta=`<title>${title}</title>`+(p?`
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${url}">
