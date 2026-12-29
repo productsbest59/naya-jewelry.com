@@ -8,6 +8,38 @@
   <title>Naya - ניהול הזמנות</title>
   <link rel="stylesheet" href="styles.css?v=52">
   <link rel="stylesheet" href="hebrew-font-fix.css?v=4">
+  <style>
+    @media (max-width: 1150px) {
+      .orders-toolbar, .orders-list .order-card.compact {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      .orders-toolbar > *, .order-card.compact * { min-width: 0; overflow-wrap: anywhere; }
+      .orders-toolbar > *, .order-card.compact :is(input, select, textarea) {
+        box-sizing: border-box; width: 100%; max-width: 100%; min-height: 44px; font-size: 16px;
+      }
+      .orders-table-head { display: none; }
+      .orders-list .order-card.compact {
+        padding: 16px !important; margin-bottom: 12px; border-radius: 12px !important;
+      }
+      .order-card.compact > .order-cell { display: block !important; font-size: 16px; }
+      .order-cell::before { content: attr(data-label); display: block; color: #c4b39e; font-size: 13px; }
+      .order-cell small { font-size: 14px; }
+      .order-row-actions, .order-number, .order-number + div, .quick-status-cell { grid-column: 1 / -1; }
+      .order-row-actions { grid-row: 5; gap: 18px; }
+      .order-row-actions button { width: 44px; height: 46px; }
+      .order-row-actions .order-toggle { flex: 1; font-size: 16px; }
+      .order-toggle::after { content: " צפייה בפרטי ההזמנה"; }
+      .order-toggle[aria-expanded=true]::after { content: " סגירת הפרטים"; }
+      .order-details { margin: 0; padding: 0; }
+      .order-details .order-controls, .order-details .customer-grid, .order-details .ordered-items {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+    @media (max-width: 560px) {
+      .orders-toolbar { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-head">
