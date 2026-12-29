@@ -41,7 +41,10 @@ function section(start,end){
   if(a<0||b<0)throw Error('Missing store template section '+start);
   return home.slice(a,b);
 }
-const shell=home.replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
+const shell=home
+  .replace('collections.css?v=1','collections.css?v=video2')
+  .replace('src="store.js?v=zoom2"','src="store.js?v=video2"')
+  .replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
   .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
   .replace('<link rel="stylesheet" href="naya-banner.css?v=1">\n','')
@@ -90,7 +93,6 @@ function page(p){
       <div class="product-detail-gallery">
         <img fetchpriority="high" class="product-detail-main" ${images.length?'src="'+escape(images[0])+'"':''} alt="${escape(name)}">
         <div class="product-detail-thumbs">${images.map((src,i)=>`<button type="button" data-detail-image="${i}" class="${i===0?'active':''}"><img src="${escape(src)}" alt="${escape(name)} ${i+1}"></button>`).join('')}</div>
-        <button type="button" class="watch-toggle" ${video?'':'hidden'} data-he="▶ צפייה בסרטון" data-en="▶ Watch video">▶ צפייה בסרטון</button>
         <div class="product-detail-video-wrap" style="display:${video?'block':'none'}">
           <video data-source="${escape(video)}" class="product-detail-video" controls playsinline muted preload="none"></video>
           <button class="product-detail-video-preview" type="button"><img ${video?'src="'+escape(images[0])+'"':''} alt=""><span>צפייה בסרטון</span></button>

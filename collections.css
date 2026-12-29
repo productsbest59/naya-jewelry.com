@@ -55,7 +55,7 @@ body.checkout-page .site-head .brand{height:72px;width:auto;object-fit:contain}
 }
 @media(min-width:769px) and (max-width:1120px){body .site-topbar{top:34px!important}}
 
-.watch-toggle{display:none}
+
 @media(max-width:760px){
  #productPage .product-detail-video-wrap:has(.product-detail-video-preview:not([hidden])){
    height:clamp(130px,20dvh,180px);
