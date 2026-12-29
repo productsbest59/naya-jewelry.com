@@ -54,7 +54,7 @@ const shell=home
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=6"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=7"></head>');
 const summaries=JSON.parse(read('tools/product-meta.json'));
 function summaryFor(p,name,description){
   const saved=summaries[p.id];
