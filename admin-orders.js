@@ -24,6 +24,7 @@ import('./api-module.js?v=4').then(async api => {
       <div class="order-cell"><span class="order-status ${statusClass(order)}">${escape(status)}</span><small class="payment-method">${escape(paymentMethod(order))}</small></div>
       <div class="order-cell quick-status-cell"><select class="quick-fulfillment" aria-label="שינוי מצב טיפול ומשלוח">${options(fulfillmentLabels,order.fulfillment_status)}</select></div>
       <div class="order-details" hidden>
+        ${order.payment_status==='paid' && (!order.customer_email_sent_at || !order.admin_email_sent_at) ? '<button type="button" class="button retry-paid" style="margin:14px 0;width:100%;white-space:normal">שליחת אישורי הזמנה חסרים</button>' : ''}
         <div class="customer-grid"><div><b>${escape(order.customer_name)}</b><br><a href="mailto:${escape(order.customer_email)}">${escape(order.customer_email)}</a><br><a href="tel:${escape(order.customer_phone)}">${escape(order.customer_phone)}</a></div><div>${escape(order.address)}, ${escape(order.city)}<br>${escape(order.postal_code)} ${escape(order.country)}<br><b>אמצעי תשלום:</b> ${escape(paymentMethod(order))}</div></div>
         <div class="ordered-items">${order.order_items.map(item => `<div><img src="${escape(imageUrl(item.primary_image_path))}" alt=""><span>${escape(item.product_name_he)}<small>${escape(Object.values(item.selected_options||{}).filter(Boolean).join(' | '))} | כמות: ${Number(item.quantity)}</small></span></div>`).join('')}</div>
         <div class="order-controls"><label>מצב תשלום<select data-field="payment_status">${options(paymentLabels,order.payment_status)}</select></label><label>מצב טיפול ומשלוח<select data-field="fulfillment_status">${options(fulfillmentLabels,order.fulfillment_status)}</select></label><label>מספר מעקב<input data-field="tracking_number" value="${escape(order.tracking_number)}"></label><label>הערה פנימית<textarea data-field="admin_note" rows="2">${escape(order.admin_note)}</textarea></label><button class="button save-order">שמירת עדכון</button></div>
@@ -59,6 +60,22 @@ import('./api-module.js?v=4').then(async api => {
     } finally { select.disabled = false; }
   });
   list.addEventListener('click', async event => {
+    const retry = event.target.closest('.retry-paid');
+    if (retry) {
+      const id = retry.closest('[data-order]').dataset.order;
+      retry.disabled = true;
+      retry.textContent = 'שולח…';
+      try {
+        const active = await api.getSession();
+        if (!active) throw new Error();
+        await api.request('/functions/v1/naya-order-email',{method:'POST',body:{action:'retry-paid',order_id:id},token:active.accessToken});
+        retry.textContent = 'שני האישורים התקבלו בשירות הדיוור';
+        orders = await api.getOrders(active).catch(()=>orders);
+      } catch {
+        retry.textContent = 'לא ניתן לאמת את השליחה. רענן ובדוק שוב';
+      }
+      return;
+    }
     const remove = event.target.closest('.order-delete');
     if (remove) {
       const orderCard = remove.closest('[data-order]'), order = orders.find(item => item.id === orderCard.dataset.order);
