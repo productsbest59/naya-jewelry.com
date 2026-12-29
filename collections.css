@@ -57,9 +57,12 @@ body.checkout-page .site-head .brand{height:72px;width:auto;object-fit:contain}
 
 .watch-toggle{display:none}
 @media(max-width:760px){
- #productPage .product-detail-video-wrap:not(.watching){display:none!important}
- #productPage .watch-toggle:not([hidden]){display:block;padding:7px 16px;margin:0 auto;background:#1b130c;border:1px solid #956b39;border-radius:20px;color:#ffe2a1;font:inherit}
- #productPage .product-detail-gallery:has(.watching) .watch-toggle{display:none}
+ #productPage .product-detail-video-wrap:has(.product-detail-video-preview:not([hidden])){
+   height:clamp(130px,20dvh,180px);
+ }
+ #productPage .product-detail-video-wrap .product-detail-video-preview{
+   height:100%!important;
+ }
  #productPage .product-detail-copy .product-detail-price{margin:4px 0!important}
  #productPage .product-detail-options{margin:8px 0!important}
  #productPage .product-detail-copy h1{margin-bottom:4px}
