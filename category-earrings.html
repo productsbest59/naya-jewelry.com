@@ -2075,6 +2075,7 @@ body[dir="ltr"] .faq-answer{
       document.body.classList.remove('contact-popup-lock');
     }
 
+    if(location.hash==='#contactPopupOpen') openContactPopup();
     if (contactPopupOpen) contactPopupOpen.addEventListener('click', openContactPopup);
     if (contactPopupClose) contactPopupClose.addEventListener('click', closeContactPopup);
     if (contactPopupBackdrop) contactPopupBackdrop.addEventListener('click', closeContactPopup);
