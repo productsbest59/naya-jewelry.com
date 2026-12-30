@@ -23,7 +23,7 @@
   function read(name) { try { return sessionStorage.getItem(key+name); } catch { return null; } }
   function write(name,value) { try { sessionStorage.setItem(key+name,value); } catch {} }
   let enabled = read('enabled') !== 'off';
-  let waiting = false;
+  let waiting = enabled;
   let failed = false;
   function render() {
     const en = document.documentElement.lang.startsWith('en');
@@ -41,8 +41,8 @@
     waiting = failed = false;
     try { await audio.play(); }
     catch(error) {
-      if (error.name === 'AbortError') return;
-      waiting = enabled && error.name === 'NotAllowedError';
+      if (!enabled || !audio.paused) return;
+      waiting = enabled && ['NotAllowedError','AbortError'].includes(error.name);
       failed = !waiting;
       render();
     }
@@ -56,10 +56,16 @@
     else { waiting=false; audio.pause(); write('position',audio.currentTime); }
   });
   function unlock(event) {
-    if (waiting && enabled && !button.contains(event.target) && !event.target.closest('video')) play();
+    if (!enabled || !audio.paused || !event.isTrusted) return;
+    if (event.target instanceof Element && (button.contains(event.target) || event.target.closest('video'))) return;
+    if (event.type === 'scroll' && window.scrollY <= 0) return;
+    play();
   }
-  document.addEventListener('click',unlock,true);
-  document.addEventListener('keydown',unlock,true);
+  const options = {capture:true, passive:true};
+  for (const type of ['pointerup','touchend','click','keydown']) {
+    window.addEventListener(type,unlock,options);
+  }
+  window.addEventListener('scroll',unlock,{once:true, passive:true});
   window.addEventListener('pagehide',()=>{
     if (audio.readyState) write('position',audio.currentTime);
     audio.pause();
@@ -73,3 +79,4 @@
   render();
   if (enabled) play();
 })();
+
