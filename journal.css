@@ -92,7 +92,7 @@ body .journal .cover{grid-template-columns:1fr 1.2fr}
 .ruler button{margin:10px 0}
 .ruler #more,.ruler #less{padding:6px 9px;font-size:.83rem}
 #reading{display:inline-block;min-width:70px}
-body #a11yFab{left:50%!important;right:auto!important;top:9px!important;bottom:auto!important;margin-left:-22px!important;width:44px!important;height:44px!important;border:1px solid #aa8749!important;border-radius:50%!important;background:#100c08!important;color:#f9d283!important;display:grid!important;place-items:center;padding:0!important}
+body #a11yFab{left:calc(max(0px, (100% - 1320px) / 2) + 69px)!important;right:auto!important;top:9px!important;bottom:auto!important;width:44px!important;height:44px!important;border:1px solid #aa8749!important;border-radius:50%!important;background:#100c08!important;color:#f9d283!important;display:grid!important;place-items:center;padding:0!important}
 body:has(#mainMenu.open) #a11yFab{visibility:hidden}
 body .topbar{height:62px;align-items:center}
 body .container:has(> .naya-banner){margin-top:0;padding-top:62px!important}
