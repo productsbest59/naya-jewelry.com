@@ -1,3 +1,17 @@
+/* Shared NAYA accessibility colors on every page. */
+.a11y-panel{background:linear-gradient(180deg,#15110a 0%,#070605 100%)!important;color:#f6e9c7!important;border-right:1px solid rgba(212,175,55,.55)!important}
+.a11y-header{background:linear-gradient(135deg,#211707,#090705)!important;border-bottom:1px solid rgba(212,175,55,.5)!important}
+.a11y-title,.a11y-section-title,.a11y-icon{color:#e2b64f!important}
+.a11y-body{background:transparent!important}
+.a11y-card{background:#15110d!important;border-color:#5f4822!important;color:#f4e7c7!important;box-shadow:0 8px 20px rgba(0,0,0,.32)!important}
+.a11y-card:hover{border-color:#d4af37!important;background:#21180b!important}
+.a11y-card.active{background:linear-gradient(135deg,#b67b12,#e0b343)!important;border-color:#f1d27a!important;color:#100b04!important}
+.a11y-card.active .a11y-icon{color:#100b04!important}
+.a11y-circle-btn,.a11y-value{background:#0b0906!important;border-color:#8c6a2a!important;color:#e4b94f!important}
+.a11y-bar{background:linear-gradient(90deg,#5e3d08,#d4af37,#fff0a0)!important}
+.a11y-footer-note{color:#cdbd9f!important}
+.a11y-reset{background:linear-gradient(135deg,#8b5b0b,#d7a82f)!important;color:#100b04!important;box-shadow:0 10px 24px rgba(0,0,0,.38)!important}
+
 /* Tablet dialog: let the controls determine the height instead of stretching each row. */
 @media (min-width:601px) and (max-width:1024px) and (orientation:portrait),
        (min-width:1025px) and (max-width:1440px) and (orientation:portrait) and (any-pointer:coarse) {

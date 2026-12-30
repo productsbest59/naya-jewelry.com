@@ -39,7 +39,7 @@ body:has(#mainMenu.open) .site-topbar{display:none!important}
 #mainMenu .menu-social summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;color:#e7c588;font:bold 15px Arial,sans-serif;min-height:46px;padding:0 6px}
 #mainMenu .menu-social summary::-webkit-details-marker{display:none}
 #mainMenu .menu-social summary:after{content:"+";font:22px Arial,sans-serif}
-#mainMenu .menu-social[open] summary:after{content:"−"}
+#mainMenu .menu-social details[open] > summary:after,#mainMenu .menu-social[open] > summary:after{content:"−"}
 #mainMenu .menu-social svg{color:#e6c380;width:23px;height:23px}
 #mainMenu .menu-social a{font-size:15px}
 

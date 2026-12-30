@@ -25,11 +25,15 @@ const tag=p=>dual(p.group==='home'?['יודאיקה','Judaica']:['תכשיטים
 const card=p=>`<a class="story" data-section="${p.group}" href="/${p.slug}.html"><img loading="lazy" width="1200" height="630" src="${esc(p.img)}" alt=""><div><small>${tag(p)}</small>${dual(p.title,'h2')}${dual(p.desc,'p')}<b>${dual(['לקריאת הכתבה','Read article'])} ‹</b></div></a>`
 const sizeLink=`<a class="gold" href="/ring-size.html">${dual(['מדריך מידות לטבעות','Ring size guide'])}</a>`
 const crumb=`<nav class="trail"><a href="/">${dual(['דף הבית','Home'])}</a> / <a href="/blog.html">${dual(['הבלוג','Journal'])}</a></nav>`
+const homeButton=`<a href="/">${dual(['לדף הבית','Home'])}</a>`
+const backBlog=`<a href="/blog.html">${dual(['חזרה לבלוג','Back to journal'])}</a>`
+const footer=read('index.html').match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0]
+ .replace('href="#" onclick="openContactPopup(); return false;"','href="/#contactPopupOpen"')
 const shop=`<a class="gold" href="/category-rings.html#catalog">${dual(['לקולקציית הטבעות','Shop rings'])}</a>`
 function landing(){
  return `<header class="intro"><small>NAYA JOURNAL</small>${dual(index.title,'h1')}${dual(index.desc,'p')}${sizeLink}</header>
  <nav class="tabs">${[['all','הכל','All'],['home','יודאיקה','Judaica'],['jewelry','תכשיטים','Jewelry']].map(([key,h,e])=>`<button type="button" data-tab="${key}" aria-pressed="${key==='all'}">${dual([h,e])}</button>`).join('')}</nav>
- <div class="stories">${posts.map(card).join('\n')}</div>`
+ <div class="stories">${posts.map(card).join('\n')}</div><div class="actions">${homeButton}</div>`
 }
 function article(p){
  const related=posts.filter(a=>a!==p&&a.group===p.group).sort((a,b)=>Number(b.items.some(i=>p.items.some(x=>x.url===i.url)))-Number(a.items.some(i=>p.items.some(x=>x.url===i.url)))).slice(0,2)
@@ -38,7 +42,7 @@ function article(p){
  <div class="actions"><button type="button" class="share">${dual(['שיתוף הכתבה','Share article'])}</button> <span role="status"></span></div></div></article>
  <section>${dual(['מתוך הקולקציה','From the collection'],'h2')}<div class="picks">${p.items.map(i=>`<a href="${i.url}"><img src="${esc(i.img)}" loading="lazy" alt=""><span data-he="${i.he}" data-en="${i.en}">${i.he}</span></a>`).join('')}</div></section>
  <section>${dual(['עוד בבלוג','Keep reading'],'h2')}<div class="stories more">${related.map(card).join('')}</div></section>
- <div class="actions"><a class="gold" href="/blog.html">${dual(['חזרה לבלוג','Back to journal'])}</a>${p.group==='home'?'<a href="/judaica.html#catalog">'+dual(['לחנות היודאיקה','Shop Judaica'])+'</a>':sizeLink}</div>`
+ <div class="actions"><a class="gold" href="/blog.html">${dual(['חזרה לבלוג','Back to journal'])}</a>${p.group==='home'?'<a href="/judaica.html#catalog">'+dual(['לחנות היודאיקה','Shop Judaica'])+'</a>':sizeLink}${homeButton}</div>`
 }
 const sizes=[44.2,45.5,46.8,48,49.3,50.6,51.9,53.1,54.4,55.7,57,58.3,59.5,60.8,62.1,63.4,64.6,65.9,67.2,68.5,69.7]
 function ruler(){
@@ -54,6 +58,7 @@ function ruler(){
  <div dir="ltr"><button type="button" id="less">− 0.1 mm</button> <strong id="reading" aria-live="polite"></strong> <button type="button" id="more">+ 0.1 mm</button></div>
  <button class="gold" id="useReading" type="button">${dual(['העברה למחשבון','Use in calculator'])}</button></div>
  <p class="caution">${dual(['התוצאה משוערת בלבד. שינוי זום, סיבוב מסך או מעבר למכשיר אחר מחייבים כיול מחדש. ייתכנו הבדלים בין יצרנים ודגמים. אין התחייבות לדיוק של מילימטר.','Estimates only. Recalibrate after zooming, rotating or switching devices. Manufacturers and models vary. Millimeter accuracy cannot be guaranteed.'])}</p>
+ <div class="actions">${backBlog}${homeButton}</div>
  </section>`
 }
 
@@ -72,7 +77,7 @@ function calculator(){
  ${dual(['איך לקרוא את המידה בדף המוצר?','How to read the product size'],'h2')}
  ${dual(['אם מצוין היקף במ״מ, השוו אותו לעמודת ההיקף. השתמשו בעמודת US רק כשהדגם מסומן במידות אמריקאיות. מספרים כמו 1 עד 8 עשויים להיות קוד של היצרן. אם השיטה לא מצוינת, בררו איתנו לפני ההזמנה.','Compare a circumference in mm with the circumference column. Use US sizes only for models marked as US. Numbers such as 1 to 8 may be manufacturer codes. If the system is unclear, check with us before ordering.'],'p')}
  <table><caption>${dual(['טבלת המרה משוערת לטבעות','Approximate ring size chart'])}</caption><thead><tr><th>US</th><th>${dual(['קוטר פנימי במ״מ','Diameter (mm)'])}</th><th>${dual(['היקף במ״מ','Circumference (mm)'])}</th></tr></thead><tbody>${sizes.map((c,i)=>`<tr><td>${3+i/2}</td><td>${(c/Math.PI).toFixed(1)}</td><td>${c.toFixed(1)}</td></tr>`).join('')}</tbody></table>
- <p class="caution">${caution}</p><a class="source" href="https://www.international.tiffany.com/content/experience-fragments/tiffanynco-platform/intl/en/size-guide/size-guide-xf/master.html" rel="noopener" target="_blank">${dual(['מקור לטבלת ההיקפים: Tiffany & Co.','Circumference reference: Tiffany & Co.'])}</a><div class="actions">${shop}<a href="/">${dual(['חזרה לחנות','Back to store'])}</a></div></div>`
+ <p class="caution">${caution}</p><div class="actions">${shop}${backBlog}${homeButton}</div></div>`
 }
 
 
@@ -105,6 +110,7 @@ for(const p of urls){
  `
  const html=home.replace(/<title>[\s\S]*?<link rel="icon"/,()=>meta+'<link rel="icon"')
  .replace(/<div class="container">[\s\S]*?<footer class="site-footer"/,()=>main+'<footer class="site-footer"')
+ .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/,()=>footer)
  if(!html.includes('class="journal"')||html.split('rel="canonical"').length!==2)throw Error(file)
  save(file,html)
 }
