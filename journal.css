@@ -73,7 +73,7 @@ body:has(#mainMenu.open) .topbar{visibility:hidden}
  .picks{flex-direction:column}
  .picks a{display:flex;align-items:center;max-width:none;text-align:start}
  .picks img{width:94px}
- .topbar .lang-btn{max-width:23vw;padding:8px 6px}
+
 }
 
 body .journal .story img,body .journal .cover img,body .journal .stories:not(.more)>.story:first-child:not([hidden]) img{aspect-ratio:1200/630;height:auto;object-fit:contain;max-height:none}
@@ -100,3 +100,12 @@ body .site-topbar{position:absolute;top:8px}
 body #mainMenu{height:100dvh}
 .journal #ruler{scroll-margin-top:18px}
 .journal .story:first-child{align-self:center}
+
+.topbar,.site-topbar{direction:rtl}
+.language-picker{order:1!important}
+.language-picker{position:relative;pointer-events:auto}
+.lang-toggle{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;padding:0!important;border:1px solid rgba(242,178,27,.62)!important;border-radius:50%!important;background:rgba(5,5,5,.9)!important;color:#f2c35a!important;font-size:1.35rem!important}
+.language-menu{position:absolute;top:56px;left:0;min-width:130px;padding:6px;background:#0b0906;border:1px solid rgba(242,178,27,.5);border-radius:13px;box-shadow:0 14px 32px #000c}
+.language-menu[hidden]{display:none!important}
+.language-menu button{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#f5e8c7;font:700 .95rem Arial,sans-serif;cursor:pointer}
+.language-menu button:hover{background:#b98219;color:#080604}

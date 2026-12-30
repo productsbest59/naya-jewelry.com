@@ -42,7 +42,7 @@ function article(p){
  <div class="actions"><button type="button" class="share">${dual(['שיתוף הכתבה','Share article'])}</button> <span role="status"></span></div></div></article>
  <section>${dual(['מתוך הקולקציה','From the collection'],'h2')}<div class="picks">${p.items.map(i=>`<a href="${i.url}"><img src="${esc(i.img)}" loading="lazy" alt=""><span data-he="${i.he}" data-en="${i.en}">${i.he}</span></a>`).join('')}</div></section>
  <section>${dual(['עוד בבלוג','Keep reading'],'h2')}<div class="stories more">${related.map(card).join('')}</div></section>
- <div class="actions"><a class="gold" href="/blog.html">${dual(['חזרה לבלוג','Back to journal'])}</a>${p.group==='home'?'<a href="/judaica.html#catalog">'+dual(['לחנות היודאיקה','Shop Judaica'])+'</a>':sizeLink}${homeButton}</div>`
+ <div class="actions"><a class="gold" href="/blog.html">${dual(['חזרה לבלוג','Back to journal'])}</a>${p.group==='home'?'<a href="/judaica.html#catalog">'+dual(['לחנות היודאיקה','Shop Judaica'])+'</a>':sizeLink}<a href="/#catalog">${dual(['לחנות התכשיטים','Shop jewelry'])}</a>${homeButton}</div>`
 }
 const sizes=[44.2,45.5,46.8,48,49.3,50.6,51.9,53.1,54.4,55.7,57,58.3,59.5,60.8,62.1,63.4,64.6,65.9,67.2,68.5,69.7]
 function ruler(){
