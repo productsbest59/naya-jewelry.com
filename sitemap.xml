@@ -2,8 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://naya-jewelry.com/</loc><lastmod>2026-10-04</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://naya-jewelry.com/judaica.html</loc><lastmod>2026-10-04</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://naya-jewelry.com/blog.html</loc><lastmod>2026-09-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://naya-jewelry.com/blog-post.html</loc><lastmod>2026-09-17</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://naya-jewelry.com/terms.html</loc><lastmod>2026-09-16</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://naya-jewelry.com/privacy.html</loc><lastmod>2026-09-16</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://naya-jewelry.com/accessibility.html</loc><lastmod>2026-09-16</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
@@ -44,4 +42,18 @@
   <url><loc>https://naya-jewelry.com/product-%D7%A9%D7%A8%D7%A9%D7%A8%D7%AA-%D7%95%D7%90%D7%94%D7%91%D7%AA-%D7%A2%D7%9D-%D7%9C%D7%91-%D7%91%D7%92%D7%95%D7%95%D7%9F-%D7%96%D7%94%D7%91-%D7%90%D7%95-%D7%9B%D7%A1%D7%A3.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://naya-jewelry.com/product-%D7%A2%D7%92%D7%99%D7%9C%D7%99-%D7%9E%D7%92%D7%9F-%D7%93%D7%95%D7%93-%D7%A6%D7%9E%D7%95%D7%93%D7%99%D7%9D-%D7%91%D7%A9%D7%99%D7%91%D7%95%D7%A5-%D7%90%D7%91%D7%9F-%D7%91%D7%92%D7%95%D7%95%D7%9F-%D7%98%D7%95%D7%A8%D7%A7%D7%99%D7%96.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://naya-jewelry.com/product-%D7%9E%D7%A2%D7%9E%D7%93-%D7%9C%D7%A0%D7%A8-%D7%9E%D7%91%D7%98%D7%95%D7%9F-%D7%A2%D7%9D-%D7%97%D7%A8%D7%99%D7%98%D7%94-%D7%91%D7%A2%D7%91%D7%A8%D7%99%D7%AA-%D7%A8%D7%97%D7%9C-%D7%90%D7%9E%D7%A0%D7%95-%D7%91%D7%91%D7%90-%D7%A1%D7%90%D7%9C%D7%99-%D7%A8%D7%91%D7%99-%D7%9E%D7%90%D7%99%D7%A8-%D7%91%D7%A2%D7%9C-%D7%94%D7%A0%D7%A1-%D7%95%D7%99%D7%96%D7%9B%D7%95%D7%A8.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://naya-jewelry.com/blog.html</loc></url>
+  <url><loc>https://naya-jewelry.com/ring-size.html</loc></url>
+  <url><loc>https://naya-jewelry.com/housewarming.html</loc></url>
+  <url><loc>https://naya-jewelry.com/mezuzah.html</loc></url>
+  <url><loc>https://naya-jewelry.com/hamsa.html</loc></url>
+  <url><loc>https://naya-jewelry.com/kiddush.html</loc></url>
+  <url><loc>https://naya-jewelry.com/modern-judaica.html</loc></url>
+  <url><loc>https://naya-jewelry.com/mitzvah-gifts.html</loc></url>
+  <url><loc>https://naya-jewelry.com/blog-post.html</loc></url>
+  <url><loc>https://naya-jewelry.com/pendant.html</loc></url>
+  <url><loc>https://naya-jewelry.com/jewelry-gifts.html</loc></url>
+  <url><loc>https://naya-jewelry.com/roots.html</loc></url>
+  <url><loc>https://naya-jewelry.com/styling.html</loc></url>
+  <url><loc>https://naya-jewelry.com/about-naya.html</loc></url>
 </urlset>

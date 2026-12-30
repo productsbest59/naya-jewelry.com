@@ -99,6 +99,11 @@ function renderCart(){updateProductCartCounts();
 
 // Only these legacy jewelry videos actually exist in the repository.
 function openProduct(p){
+ const guide=productPage.querySelector('.ring-help');
+ if(guide){
+   guide.hidden=p.category!=='rings';
+   guide.textContent=language==='he'?guide.dataset.he:guide.dataset.en;
+ }
  const selections=Object.fromEntries([...productPage.querySelectorAll('select')].map(x=>[x.name,x.value]));
  const originalPrice=productPage.querySelector('.product-detail-price').textContent;
  const beforeImage=productPage.querySelector('.product-detail-main').getAttribute('src');

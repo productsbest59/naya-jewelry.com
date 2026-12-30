@@ -42,3 +42,20 @@ body:has(#mainMenu.open) .site-topbar{display:none!important}
 #mainMenu .menu-social[open] summary:after{content:"−"}
 #mainMenu .menu-social svg{color:#e6c380;width:23px;height:23px}
 #mainMenu .menu-social a{font-size:15px}
+
+#mainMenu .main-menu-links .size-shortcut{margin-top:10px;padding-inline:12px;color:#211509;background:linear-gradient(105deg,#c99843,#ffe6a6);font-weight:700;border-radius:10px;min-height:48px}
+#mainMenu .main-menu-links .size-shortcut:after{border-color:currentColor}
+#mainMenu .size-shortcut:hover{filter:brightness(1.08)}
+#mainMenu .size-shortcut:focus-visible{outline-color:#271b0c}
+#productPage .ring-help:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:#ffe09b;font-weight:bold;text-underline-offset:4px}
+
+#mainMenu .journal-nav details{padding-inline-start:14px;border-inline-start:1px solid #866937}
+#mainMenu .journal-nav details a{padding-block:9px}
+#mainMenu .journal-nav+.menu-social{margin-top:0;border-top:0}
+#mainMenu .main-menu-links .ruler-shortcut{background:#2a2011;color:#ffe1a0;border:1px solid #d6af63;margin-top:6px}
+#mainMenu .admin-menu-links[hidden]{display:none!important}
+#mainMenu .admin-menu-links:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#mainMenu .admin-menu-label{grid-column:1/-1}
+#mainMenu .admin-menu-links a{font-size:14px;padding-inline:7px;gap:2px}
+#mainMenu .admin-menu-links a:after{display:none}
+#mainMenu .menu-info{padding-bottom:16px}

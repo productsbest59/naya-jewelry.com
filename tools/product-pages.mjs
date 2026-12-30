@@ -43,7 +43,7 @@ function section(start,end){
 }
 const shell=home
   .replace('collections.css?v=1','collections.css?v=video2')
-  .replace('src="store.js?v=zoom2"','src="store.js?v=video2"')
+  .replace('src="store.js?v=zoom2"','src="store.js?v=guide1"')
   .replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
   .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
@@ -100,6 +100,7 @@ function page(p){
       <div class="product-detail-copy">
         <h1>${escape(name)}</h1>
         <div class="product-detail-price">${p?p.price+' ש״ח':''}</div>
+        <a${p?.category==='rings'?'':' hidden'} class="ring-help" href="/ring-size.html" target="_blank" rel="noopener" data-he="מדריך מידות לטבעות ↗" data-en="Ring size guide ↗">מדריך מידות לטבעות ↗</a>
         <div class="product-detail-options variant-fields">${p?options('בחירת צבע','color',p.colors)+options('בחירת מידה','size',combinedSizeOptions(p)):''}</div>
         <button class="button product-detail-add" type="button" ${p&&p.price>0?'':'disabled'}>הוספה לעגלה</button>
         <div role="status" class="product-status"></div>
