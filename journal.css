@@ -1,5 +1,5 @@
 body .container>.naya-banner{display:block}
-body .topbar{position:absolute;inset:0 0 auto;padding:12px;z-index:100000001}
+body .topbar{position:fixed;inset:0 0 auto;padding:12px;z-index:100000001}
 body:has(#mainMenu.open) .topbar{visibility:hidden}
 .journal{max-width:1120px;margin:auto;padding:32px 24px 70px;color:#faf5ea;line-height:1.6;overflow-wrap:anywhere;text-align:start}
 .journal [hidden]{display:none!important}
@@ -92,11 +92,11 @@ body .journal .cover{grid-template-columns:1fr 1.2fr}
 .ruler button{margin:10px 0}
 .ruler #more,.ruler #less{padding:6px 9px;font-size:.83rem}
 #reading{display:inline-block;min-width:70px}
-body #a11yFab{position:absolute!important;left:50%!important;right:auto!important;top:9px!important;bottom:auto!important;margin-left:-22px!important;width:44px!important;height:44px!important;border:1px solid #aa8749!important;border-radius:50%!important;background:#100c08!important;color:#f9d283!important;display:grid!important;place-items:center;padding:0!important}
+body #a11yFab{left:50%!important;right:auto!important;top:9px!important;bottom:auto!important;margin-left:-22px!important;width:44px!important;height:44px!important;border:1px solid #aa8749!important;border-radius:50%!important;background:#100c08!important;color:#f9d283!important;display:grid!important;place-items:center;padding:0!important}
 body:has(#mainMenu.open) #a11yFab{visibility:hidden}
 body .topbar{height:62px;align-items:center}
 body .container:has(> .naya-banner){margin-top:0;padding-top:62px!important}
-body .site-topbar{position:absolute;top:8px}
+body .site-topbar{top:8px}
 body #mainMenu{height:100dvh}
 .journal #ruler{scroll-margin-top:18px}
 .journal .story:first-child{align-self:center}
