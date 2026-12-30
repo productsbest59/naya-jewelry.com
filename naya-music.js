@@ -1,5 +1,5 @@
 (()=>{
-  const bar = document.querySelector('.topbar-left-controls');
+  const bar = document.querySelector('.topbar-left-controls') || document.querySelector('.topbar .language-picker')?.parentElement;
   if (!bar || document.getElementById('nayaMusic')) return;
   bar.insertAdjacentHTML('afterbegin', `<style>
 #nayaMusic{display:grid;place-items:center;padding:0;width:44px;min-width:44px;color:#f6d378}
@@ -7,11 +7,16 @@
 #nayaMusic:focus-visible{outline:2px solid white}
 #nayaMusic[aria-pressed=false] .stop,#nayaMusic[aria-pressed=true] .notes{display:none}
 @media(max-width:360px){.site-topbar .topbar-left-controls{gap:4px}#nayaMusic{width:38px;min-width:38px}}
+
+.journal #ruler{scroll-margin-top:78px!important}
+.topbar #nayaMusic{position:fixed;left:calc(max(0px,(100% - 1320px)/2) + 123px);top:9px;width:44px!important;height:44px!important;pointer-events:auto}
+.topbar #nayaMusic[aria-pressed=true]{background:#efc363!important;color:#191207!important}
 </style>
 <button type="button" id="nayaMusic" class="lang-toggle" aria-pressed="false" aria-label="מוזיקת רקע">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g class="notes"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g><rect class="stop" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
 </button>`);
   const button = document.getElementById('nayaMusic');
+  if(window!==parent && window.frameElement?.hasAttribute('data-naya-view') && parent.nayaConnect){parent.nayaConnect(window,button);return}
   const audio = new Audio();
   audio.id = 'nayaSound';
   audio.loop = true;
@@ -22,12 +27,8 @@
   const key = 'naya.music.';
   function read(name) { try { return sessionStorage.getItem(key+name); } catch { return null; } }
   function write(name,value) { try { sessionStorage.setItem(key+name,value); } catch {} }
-  const navigation = performance.getEntriesByType('navigation')[0];
-  const freshVisit = navigation?.type === 'reload' ||
-    (navigation?.type === 'navigate' && !document.referrer.startsWith(location.origin + '/'));
-  if (freshVisit) write('enabled','on');
-  let enabled = freshVisit || read('enabled') !== 'off';
-
+  const first=read('welcomed')!=='yes';
+  let enabled=!first && read('enabled')==='on';
   let failed = false;
   function render() {
     const en = document.documentElement.lang.startsWith('en');
@@ -80,6 +81,127 @@
     if (audio.readyState) audio.currentTime = Number(read('position')) || 0;
     if (enabled) play();
   });
+  function welcome(){
+    const en=document.documentElement.lang.startsWith('en');
+    const box=document.createElement('dialog');
+    box.id='nayaWelcome';
+    box.setAttribute('aria-labelledby','nayaWelcomeTitle');
+    box.dir=en?'ltr':'rtl';
+    box.innerHTML=`
+    <style>
+    #nayaWelcome{box-sizing:border-box;width:min(392px,92vw);max-height:94dvh;padding:0 0 17px;margin:auto;background:linear-gradient(#050402,#151008);text-align:center;border:1px solid #bd9348;border-radius:22px;color:#fff6df;box-shadow:0 22px 65px #000b;font-family:Arial,sans-serif;overflow:auto}
+    #nayaWelcome::backdrop{background:#050301b8;backdrop-filter:blur(5px)}
+    #nayaWelcome img{width:100%;height:auto;display:block;aspect-ratio:3.12}
+    #nayaWelcome h2{margin:20px 5px 7px;font:600 24px/1.25 Arial,sans-serif;color:#ffdf98}
+    #nayaWelcome p{font:16px/1.5 Arial,sans-serif;margin:0 12px 20px;color:#efdfc4}
+    #nayaWelcome button{cursor:pointer;font:bold 17px Arial,sans-serif;width:82%;min-height:46px;padding:9px;border-radius:28px;color:#211606;border:0;background:linear-gradient(105deg,#c59540,#ffe4a1,#d5a54a)}
+    #nayaWelcome button:last-child{font:15px Arial,sans-serif;background:none;color:#f1dab1;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
+    #nayaWelcome button:focus-visible{outline:2px solid white;outline-offset:3px}
+    </style>
+    <img src="/naya-banner-mobile.webp" alt="NAYA Fine Jewelry">
+    <h2 id="nayaWelcomeTitle">${en?'Welcome to NAYA':'ברוכים הבאים ל־NAYA'}</h2>
+    <p>${en?'Discover jewelry with meaning':'לגלות את היופי שמאחורי כל תכשיט'}</p>
+    <button type="button" autofocus>${en?'Enter with music':'כניסה עם מוזיקה'} ♫</button>
+    <button type="button">${en?'Enter without music':'כניסה ללא מוזיקה'}</button>`;
+    document.body.append(box);
+    function choose(on){
+      enabled=on;
+      write('welcomed','yes');
+      write('enabled',on?'on':'off');
+      if(on)play();
+      box.close();box.remove();
+    }
+    const choices=box.querySelectorAll('button');
+    choices[0].onclick=()=>choose(true);
+    choices[1].onclick=()=>choose(false);
+    box.oncancel=e=>{e.preventDefault();choose(false)};
+    box.showModal();
+  }
+
+  // Keep the original player connected during same-site browsing.
+  const routes=/^\/(?:index|judaica|category-[\w-]+|product(?:-[^/]+)?|about-naya|blog-post|blog|hamsa|housewarming|jewelry-gifts|kiddush|mezuzah|mitzvah-gifts|modern-judaica|pendant|ring-size|roots|styling)\.html$/;
+  const baseTitle=document.title;
+  let frame, savedY, focusBefore;
+  function navigate(url,push=true){
+    if(!frame){
+      savedY=scrollY;
+      focusBefore=document.activeElement;
+      document.querySelector('#mainMenu.open') && document.querySelector('#menuToggle')?.click();
+      document.documentElement.style.overflow='hidden';
+      for(const el of document.body.children)if(el instanceof HTMLElement && !el.inert && el!==audio){el.inert=true;el.dataset.musicHidden=''}
+    }
+    const previous=frame;
+    const next=document.createElement('iframe');
+    next.dataset.nayaView=''; next.title='NAYA';
+    next.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;background:#080603;z-index:2147483647';
+    next.onload=()=>{
+      if(frame!==next)return;
+      try{
+        const doc=next.contentDocument;
+        if(!doc?.getElementById('nayaMusic'))throw Error();
+        document.title=next.title=doc.title;
+        if(doc.location.href!==location.href)history.replaceState({nayaView:true},'',doc.location.href);
+      }catch{location.replace(url)}
+    };
+    next.src=url;
+    if(push)history.pushState({nayaView:true},'',url);
+    frame=next;
+    document.body.append(next);
+    previous?.remove();
+    next.focus();
+  }
+  function bind(win,control){
+    win.addEventListener('click',e=>{
+      if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      const el=e.target;
+      if(win!==window && el.closest('#checkout')){
+        e.preventDefault();e.stopImmediatePropagation();location.assign('/checkout.html');return;
+      }
+      if(el.closest('button,select,input,textarea,label'))return;
+      const link=el.closest('a[href]')||el.closest('#products article.product')?.querySelector('a.product-image-wrap');
+      if(!link||link.target||link.hasAttribute('download')||link.getAttribute('href').startsWith('#'))return;
+      if(link.id==='productBack' && win!==window){e.preventDefault();e.stopImmediatePropagation();history.back();return}
+      if(link.origin!==location.origin||!(link.pathname==='/'||routes.test(link.pathname))){
+        if(win!==window && /^https?:$/.test(link.protocol)){e.preventDefault();location.assign(link.href)}
+        return;
+      }
+      if(!frame && !enabled)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      navigate(link.href);
+    },true);
+    win.addEventListener('change',e=>{
+      if(e.target.id!=='category'||win.location.pathname==='/judaica.html'||(!frame&&!enabled))return;
+      e.stopImmediatePropagation();
+      navigate((e.target.value?'/category-'+encodeURIComponent(e.target.value)+'.html':'/')+'#catalog');
+    },true);
+    if(win===window)return;
+    function sync(){
+      control.setAttribute('aria-pressed',String(!audio.paused));
+      control.title=button.title;
+    }
+    sync();
+    control.onclick=()=>{button.click();sync()};
+    audio.addEventListener('playing',sync);
+    audio.addEventListener('pause',sync);
+    win.addEventListener('pagehide',()=>{
+      audio.removeEventListener('playing',sync);
+      audio.removeEventListener('pause',sync);
+    },{once:true});
+  }
+  window.nayaConnect=bind;
+  bind(window,button);
+  window.addEventListener('popstate',e=>{
+    if(e.state?.nayaView){navigate(location.href,false);return}
+    if(!frame)return;
+    frame.remove();frame=null;
+    document.querySelectorAll('[data-music-hidden]').forEach(el=>{el.inert=false;delete el.dataset.musicHidden});
+    document.documentElement.style.overflow='';
+    document.title=baseTitle;
+    focusBefore?.focus({preventScroll:true});
+    window.dispatchEvent(new Event('naya:return'));
+    window.scrollTo(0,savedY);
+  });
+
   render();
-  if (enabled) play();
+  if(first)welcome();else if(enabled)play();
 })();

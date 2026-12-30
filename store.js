@@ -60,8 +60,9 @@ else if(productsLoaded){
 renderCart();}}}catch{}}
 function applyLanguage(){document.documentElement.lang=language;document.documentElement.dir=language==='he'?'rtl':'ltr';if(searchEl){searchEl.placeholder=t('search');categoryEl.options[0].text=t('all');for(const [value,he,en] of [['necklaces','שרשראות','Necklaces'],['rings','טבעות','Rings'],['bracelets','צמידים','Bracelets'],['earrings','עגילים','Earrings'],['judaica','יודאיקה','Judaica'],['other','שונות','Other']]){const option=[...categoryEl.options].find(o=>o.value===value);if(option)option.text=language==='he'?he:en;}}document.querySelector('.drawer-head h2').textContent=t('cart');document.querySelector('#checkout').textContent=t('checkout');document.querySelector('.notice').textContent=t('notice');renderProducts();renderCart()}
 // Returning from a product can restore a cached catalog with an outdated cart.
-window.addEventListener('pageshow',event=>{
-  if(!event.persisted)return;
+window.addEventListener('naya:return', refreshAfterReturn);
+window.addEventListener('pageshow',event=>{ if(event.persisted) refreshAfterReturn(); });
+function refreshAfterReturn(){
   cart=JSON.parse(localStorage.getItem(CART_KEY)||'{}');
   const saved=localStorage.getItem('naya_store_language')||'he';
   if(saved!==language){
@@ -69,7 +70,7 @@ window.addEventListener('pageshow',event=>{
     language=saved;
     applyLanguage();
   }else renderCart();
-});
+}
 function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));renderCart()}
 function renderProducts(){
   if(productPage){
