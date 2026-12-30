@@ -109,3 +109,12 @@ body #mainMenu{height:100dvh}
 .language-menu[hidden]{display:none!important}
 .language-menu button{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#f5e8c7;font:700 .95rem Arial,sans-serif;cursor:pointer}
 .language-menu button:hover{background:#b98219;color:#080604}
+/* Journal header strip behind all three floating controls. */
+@media(max-width:1120px){
+  body .topbar{
+    z-index:99999999;
+    background:#0b0907f7;
+    border-bottom:1px solid #765526;
+    box-sizing:border-box;
+  }
+}
