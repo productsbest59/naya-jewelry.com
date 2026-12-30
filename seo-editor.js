@@ -62,6 +62,7 @@ export function createSeo(form){
        saved={sourceText,summary:row.summary};refresh();
      }
    },
+   draft:()=>({seoTitle:autoTitle?null:title.value,seoDescription:autoDescription?null:description.value,seoTags:autoTags?null:tags.value}),
    data:()=>({seoTitle:autoTitle?null:title.value.trim()||null,seoDescription:autoDescription?null:description.value.trim()||null,seoTags:value('seoTags')||null})
  };
 }
