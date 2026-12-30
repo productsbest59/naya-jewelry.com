@@ -17,7 +17,15 @@ const storeScope=document.body.dataset.storeScope==='non-jewelry'?'non-jewelry':
 const requestedCategory=document.body.dataset.collection||new URLSearchParams(location.search).get('category')||'';
 if(categoryEl&&requestedCategory&&[...categoryEl.options].some(option=>option.value===requestedCategory))categoryEl.value=requestedCategory;
 const CART_KEY='naya_new_store_cart_v2',RATE_KEY='naya_usd_ils_rate';let products=[],productsLoaded=false,cart=JSON.parse(localStorage.getItem(CART_KEY)||'{}'),language=localStorage.getItem('naya_store_language')||'he',usdRate=Number(localStorage.getItem(RATE_KEY))||null,promotionEnabled=true;
-import('./api-module.js?v=seo1').then(api=>api.getProducts()).then(remote=>{products=(productPage||remote.length?remote:NayaCatalog.get()).map(mergeProductSizes);if(productPage&&!pageId&&/^[a-f0-9]{8}$/.test(shortId)){
+import('./api-module.js?v=product-check1').then(async api=>{
+  const catalog=await api.getProducts();
+  const id=productPage?.dataset.product;
+  if(id&&!catalog.some(item=>item.id===id&&item.active)){
+    const current=await api.getPublishedProduct(id);
+    if(current?.active&&current.id===id)return [...catalog.filter(item=>item.id!==id),current];
+  }
+  return catalog;
+}).then(remote=>{products=(productPage||remote.length?remote:NayaCatalog.get()).map(mergeProductSizes);if(productPage&&!pageId&&/^[a-f0-9]{8}$/.test(shortId)){
  const hits=products.filter(p=>p.id.startsWith(shortId));
  if(hits.length===1)pageId=hits[0].id;
 }
