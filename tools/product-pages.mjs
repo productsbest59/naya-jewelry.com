@@ -49,7 +49,6 @@ const shell=home
   .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
   .replace('<link rel="stylesheet" href="naya-banner.css?v=1">\n','')
   .replace(/<script[^>]*src="gallery-store.js[^>]*><\/script>/,'')
-  .replace('<nav class="main-menu-links">','<nav class="main-menu-links"><a href="/" data-he="דף הבית" data-en="Home">דף הבית</a>')
   .replace(/<script[^>]*src="price-safety.js[^>]*><\/script>/,'')
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
   .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=95">\n')
