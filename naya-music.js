@@ -22,8 +22,12 @@
   const key = 'naya.music.';
   function read(name) { try { return sessionStorage.getItem(key+name); } catch { return null; } }
   function write(name,value) { try { sessionStorage.setItem(key+name,value); } catch {} }
-  let enabled = read('enabled') !== 'off';
-  let waiting = enabled;
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const freshVisit = navigation?.type === 'reload' ||
+    (navigation?.type === 'navigate' && !document.referrer.startsWith(location.origin + '/'));
+  if (freshVisit) write('enabled','on');
+  let enabled = freshVisit || read('enabled') !== 'off';
+
   let failed = false;
   function render() {
     const en = document.documentElement.lang.startsWith('en');
@@ -38,12 +42,12 @@
     if (at > 0 && at < audio.duration) audio.currentTime = at;
   },{once:true});
   async function play() {
-    waiting = failed = false;
+    failed = false;
     try { await audio.play(); }
     catch(error) {
       if (!enabled || !audio.paused) return;
-      waiting = enabled && ['NotAllowedError','AbortError'].includes(error.name);
-      failed = !waiting;
+      failed = !['NotAllowedError','AbortError'].includes(error.name);
+
       render();
     }
   }
@@ -53,16 +57,16 @@
     enabled = audio.paused;
     write('enabled',enabled?'on':'off');
     if (enabled) play();
-    else { waiting=false; audio.pause(); write('position',audio.currentTime); }
+    else { audio.pause(); write('position',audio.currentTime); }
   });
   function unlock(event) {
     if (!enabled || !audio.paused || !event.isTrusted) return;
     if (event.target instanceof Element && (button.contains(event.target) || event.target.closest('video'))) return;
-    if (event.type === 'scroll' && window.scrollY <= 0) return;
+    if (event.type === 'pointerdown' && event.pointerType === 'touch') return;
     play();
   }
   const options = {capture:true, passive:true};
-  for (const type of ['pointerup','touchend','click','keydown']) {
+  for (const type of ['touchstart','pointerdown','pointerup','touchend','click','keydown']) {
     window.addEventListener(type,unlock,options);
   }
   window.addEventListener('scroll',unlock,{once:true, passive:true});
@@ -79,4 +83,3 @@
   render();
   if (enabled) play();
 })();
-
