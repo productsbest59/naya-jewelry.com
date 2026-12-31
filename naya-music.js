@@ -9,19 +9,22 @@
 @media(max-width:360px){.site-topbar .topbar-left-controls{gap:4px}#nayaMusic{width:38px;min-width:38px}}
 
 .journal #ruler{scroll-margin-top:78px!important}
-.topbar #nayaMusic{position:fixed;left:calc(max(0px,(100% - 1320px)/2) + 123px);top:9px;width:44px!important;height:44px!important;pointer-events:auto}
+.naya-player-anchor{position:relative;display:grid;place-items:center;flex:none;width:max-content;overflow:visible;pointer-events:auto}
+.topbar .naya-player-anchor{position:fixed;left:calc(max(0px,(100% - 1320px)/2) + 123px);top:9px}
+.topbar #nayaMusic{width:44px!important;height:44px!important;pointer-events:auto}
 .topbar #nayaMusic[aria-pressed=true]{background:#efc363!important;color:#191207!important}
 #nayaMusic[aria-pressed=true],.topbar #nayaMusic[aria-pressed=true]{color:#ffda7e!important;background:#130f08!important;border:1px solid #e2b45b!important}
-#nayaMusic .stop path{transform-origin:center;transform-box:fill-box;animation:nayaBars .53s ease-in-out infinite alternate}
-#nayaMusic .stop path:nth-child(2){animation-delay:-.4s;animation-duration:.69s}
-#nayaMusic .stop path:nth-child(3){animation-delay:-.27s;animation-duration:.48s}
-#nayaMusic .stop path:nth-child(4){animation-delay:-.61s;animation-duration:.76s}
-#nayaMusic .stop path:nth-child(5){animation-delay:-.15s;animation-duration:.4s}
+#nayaMusic .stop{display:flex;align-items:center;justify-content:center;gap:2px;width:24px;height:24px}
+#nayaMusic .stop i{display:block;width:3px;height:21px;border-radius:2px;background:currentColor;animation:nayaBars .53s ease-in-out infinite alternate}
+#nayaMusic .stop i:nth-child(2){height:16px;animation-delay:-.4s;animation-duration:.69s}
+#nayaMusic .stop i:nth-child(3){animation-delay:-.27s;animation-duration:.48s}
+#nayaMusic .stop i:nth-child(4){height:17px;animation-delay:-.61s;animation-duration:.76s}
+#nayaMusic .stop i:nth-child(5){animation-delay:-.15s;animation-duration:.4s}
 @keyframes nayaBars{from{transform:scaleY(.29)}to{transform:scaleY(1)}}
-#nayaMusic.silent .stop path{animation:none;transform:scaleY(.16)}
-@media(prefers-reduced-motion:reduce){#nayaMusic .stop path{animation:none}}
-.naya-mixer{position:fixed;z-index:10;width:40px;height:26px;pointer-events:auto!important}
-.naya-mixer #nayaVolumePanel{position:absolute;top:27px;flex-direction:column;gap:3px;width:44px;height:196px;padding:10px 0;border-radius:23px;font:600 13px Arial,sans-serif}
+#nayaMusic.silent .stop i{animation:none;transform:scaleY(.16)}
+@media(prefers-reduced-motion:reduce){#nayaMusic .stop i{animation:none}}
+.naya-mixer{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% - 3px);z-index:10;width:40px;height:26px;pointer-events:auto!important}
+.naya-mixer #nayaVolumePanel{position:absolute;left:50%;transform:translateX(-50%);top:27px;flex-direction:column;gap:3px;width:44px;height:196px;padding:10px 0;border-radius:23px;font:600 13px Arial,sans-serif}
 #nayaVolumePanel span{width:38px;text-align:center;color:#ffdf9a}
 #nayaVolumePanel #nayaVolume{appearance:none;-webkit-appearance:none;cursor:pointer;writing-mode:vertical-lr;touch-action:none;width:38px;min-width:0;height:144px;min-height:0;padding:0;margin:0;border:none;direction:rtl;background:linear-gradient(to top,#f5c869 var(--level),#65533a var(--level)) center/4px 100% no-repeat}
 #nayaVolume::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:#ffdf92;border-radius:50%}
@@ -36,7 +39,7 @@
 
 </style>
 <button type="button" id="nayaMusic" class="lang-toggle" aria-pressed="false" aria-label="מוזיקת רקע">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g class="notes"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g><g class="stop" stroke-linecap="round" stroke-width="2.5"><path d="M3 7v10"/><path d="M7.5 4v16"/><path d="M12 2v20"/><path d="M16.5 5v14"/><path d="M21 7v10"/></g></svg>
+<svg class="notes" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g></svg><span class="stop" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </button>`);
   const button = document.getElementById('nayaMusic');
   // Embedded storefront pages only control the top document's audio.
@@ -68,19 +71,22 @@
   let context,gain;
   function applyLevel(){
     const value=level/100;
+    const touch=navigator.maxTouchPoints>0;
     if(!gain){
-      try{audio.volume=value}catch{}
+      if(!touch)try{audio.volume=value}catch{}
       // Some mobile browsers expose a read-only media volume.
-      if(Math.abs(audio.volume-value)>.001 && (window.AudioContext||window.webkitAudioContext)){
+      if((touch || Math.abs(audio.volume-value)>.001) && (window.AudioContext||window.webkitAudioContext)){
         try{
           context=new (window.AudioContext||window.webkitAudioContext)();
           const volume=context.createGain();
+          volume.gain.value=value;
           volume.connect(context.destination);
           context.createMediaElementSource(audio).connect(volume);
           gain=volume;
-        }catch{}
+        }catch{context?.close().catch(()=>{});context=null}
       }
     }
+    if(!gain && touch)try{audio.volume=value}catch{}
     if(gain){
       gain.gain.setTargetAtTime(value,context.currentTime,.012);
       if(context.state!=='running')context.resume().catch(()=>{});
@@ -95,7 +101,10 @@
     holder.innerHTML=`<button type="button" class="naya-chevron" aria-expanded="false" aria-controls="nayaVolumePanel">
     <svg viewBox="0 0 16 9" width="16" height="9" aria-hidden="true"><path d="M2 1.5 8 7l6-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button><div id="nayaVolumePanel" hidden><input type="range" aria-orientation="vertical" min="0" max="100" step="1" id="nayaVolume"><span></span></div>`;
-    control.after(holder);
+    const anchor=doc.createElement('div');
+    anchor.className='naya-player-anchor';
+    control.before(anchor);
+    anchor.append(control,holder);
     const toggle=holder.querySelector('button'),panel=holder.lastElementChild,slider=panel.firstElementChild;
     function draw(){
       const name=doc.documentElement.lang.startsWith('en')?'Music volume':'עוצמת המוזיקה';
@@ -109,15 +118,9 @@
       slider.style.setProperty('--level',level+'%');
       control.classList.toggle('silent',level===0);
     }
-    function position(){
-      const box=control.getBoundingClientRect();
-      holder.style.left=(box.left+box.width/2-20)+'px';
-      holder.style.top=(box.bottom-3)+'px';
-      panel.style.left='-2px';
-    }
     function show(open){
       toggle.setAttribute('aria-expanded',String(open));panel.hidden=!open;
-      if(open){position();draw();slider.focus({preventScroll:true})}
+      if(open){draw();slider.focus({preventScroll:true})}
     }
     toggle.onclick=()=>show(panel.hidden);
     win.addEventListener('scroll',()=>{if(!panel.hidden)show(false)},{passive:true});
@@ -129,14 +132,9 @@
     doc.addEventListener('pointerdown',e=>{if(!holder.contains(e.target))show(false)},true);
     doc.addEventListener('focusin',e=>{if(!holder.contains(e.target))show(false)});
     holder.onkeydown=e=>{if(e.key==='Escape'){show(false);toggle.focus()}};
-    const observer=new win.ResizeObserver(position);
-    observer.observe(control);observer.observe(doc.body);
-    win.addEventListener('resize',position);
-    win.addEventListener('pageshow',position);
-    new win.MutationObserver(()=>{draw();position()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang','dir']});
-    draw();position();
-    win.requestAnimationFrame(position);
-    return ()=>{draw();position()};
+    new win.MutationObserver(draw).observe(doc.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+    draw();
+    return draw;
   }
   const updateVolume=addVolume(window,button);
 
@@ -190,7 +188,9 @@
     else { audio.pause(); write('position',audio.currentTime); }
   });
   function unlock(event) {
-    if (!enabled || !audio.paused || !event.isTrusted) return;
+    if (!enabled || !event.isTrusted) return;
+    if(context && context.state!=='running')context.resume().catch(()=>{});
+    if(!audio.paused)return;
     if (event.target instanceof Element && (button.contains(event.target) || event.target.closest('video,.naya-mixer'))) return;
     if (event.type === 'pointerdown' && event.pointerType === 'touch') return;
     play();
