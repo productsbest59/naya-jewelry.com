@@ -1,6 +1,6 @@
 import {productUrl} from './product-links.js?v=2';
 const productPage=document.querySelector('#productPage');
-import {setupZoom} from './product-zoom.js?v=2';
+import {setupZoom,setupGalleryZoom} from './product-zoom.js?v=3';
 const shortId=new URLSearchParams(location.search).get('p');
 let pageId=productPage && (productPage.dataset.product || new URLSearchParams(location.search).get('id'));
 const backLink=document.querySelector('#productBack');
@@ -151,7 +151,7 @@ categoryEl?.addEventListener('change',()=>{
  location.assign((categoryEl.value?'/category-'+categoryEl.value+'.html':'/')+'#catalog');
 });
 document.querySelector('#cartButton').onclick=()=>drawer.classList.add('open');document.querySelector('#closeCart').onclick=()=>drawer.classList.remove('open');document.querySelector('#checkout').onclick=()=>alert(language==='he'?'העגלה והסכום מוכנים. חיבור התשלום יופעל לאחר העברת מסוף טרנזילה.':'The cart and total are ready. Payment will be enabled after the Tranzila terminal is transferred.');applyLanguage();loadRate();
-const modelLightbox=document.createElement('div');modelLightbox.className='model-lightbox';modelLightbox.setAttribute('aria-hidden','true');modelLightbox.innerHTML='<button class="model-lightbox-close" type="button" aria-label="סגירת תמונה">×</button><img alt="">';document.body.append(modelLightbox);document.querySelector('#modelGallery')?.addEventListener('click',event=>{const image=event.target.closest('.model-gallery img');if(!image)return;const lightboxImage=modelLightbox.querySelector('img');lightboxImage.src=image.src;lightboxImage.alt=image.alt;modelLightbox.classList.add('open');modelLightbox.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'});modelLightbox.addEventListener('click',event=>{if(event.target===modelLightbox||event.target.closest('.model-lightbox-close')){modelLightbox.classList.remove('open');modelLightbox.setAttribute('aria-hidden','true');modelLightbox.querySelector('img').removeAttribute('src');document.body.style.overflow=''}});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modelLightbox.classList.contains('open'))modelLightbox.querySelector('.model-lightbox-close').click()});
+setupGalleryZoom();
 
 document.addEventListener('change',event=>{const select=event.target.closest('.variant-fields select');if(!select)return;if(select.value)select.removeAttribute('aria-invalid');const container=select.closest('[data-product]');const product=products.find(p=>p.id===(container?.dataset.product));if(!product)return;container.querySelector('.choice-message')?.remove();const choices=Object.fromEntries([...container.querySelectorAll('.variant-fields select')].map(s=>[s.name,s.value]));const priceEl=container.querySelector('.product-detail-price')||container.querySelector('.price');if(priceEl)priceEl.textContent=money(selectedPrice(product,choices),product)});
 function updateProductCartCounts(){
