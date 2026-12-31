@@ -61,3 +61,14 @@ dialog.naya-viewer[open]{justify-content:flex-start;padding: max(66px,calc(env(s
   object-position: center;
 }
 
+
+#productPage .naya-photo-frame{position:relative;container-type:inline-size}
+#productPage .photo-arrow{display:none;position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid #d5ae60;background:#120e09de;color:#ffe298;box-shadow:0 2px 8px #0006;cursor:pointer}
+#productPage [data-multiple="true"] .photo-arrow{display:grid}
+#productPage .photo-arrow.previous{left:10px}
+#productPage .photo-arrow.next{right:10px}
+#productPage .photo-arrow::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateX(-2px) rotate(-45deg)}
+#productPage .photo-arrow.previous::before{transform:translateX(2px) rotate(135deg)}
+#productPage .photo-arrow:focus-visible{outline:2px solid white;outline-offset:2px}
+#productPage .photo-arrow:hover{background:#ffe298;color:#120e09}
+@media(max-height:460px){#productPage .naya-enlarge svg{right:50%;transform:translateX(50%);bottom:4px}}

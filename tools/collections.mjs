@@ -1,3 +1,4 @@
+import {priceBounds,shekelPrice} from '../price-range.js';
 import {readFileSync,writeFileSync,existsSync,unlinkSync} from 'node:fs';
 import {groups,categoryFile,toolbar,navigation} from './shop-sections.mjs';
 import {combinedSizeOptions} from '../product-options.js';
@@ -8,12 +9,13 @@ function initialCard(p,index,path,escape){
  const money=value=>Number(value).toLocaleString('he-IL')+' ש״ח';
  const field=(label,en)=>'<label><select disabled aria-label="'+label+'"><option data-he="'+label+'" data-en="'+en+'">'+label+'</option></select></label>';
  const fields=(p.colors?.length?field('צבע','Color'):'')+(combinedSizeOptions(p).length?field('מידה','Size'):'');
- const old=p.regularPrice>p.price?'<span class="old">'+money(p.regularPrice)+'</span>':'';
+ const bounds=priceBounds(p);
+ const old=p.regularPrice>bounds.high?'<span class="old">'+money(p.regularPrice)+'</span>':'';
  return `<article class="product" aria-busy="true">
  <a class="product-image-wrap" style="display:block" data-page-id="${escape(p.id)}" href="${href}">${image?'<img src="'+image+'" alt="'+name+'" loading="'+(index<4?'eager':'lazy')+'">':''}<span class="product-info-badge" aria-hidden="true">i</span></a>
  <div class="product-body"><h2><a style="color:inherit;text-decoration:none" href="${href}" data-he="${name}" data-en="${escape(p.nameEn||p.nameHe)}">${name}</a></h2>
  <div class="variant-fields">${fields}</div>
- <div class="price-row"><div class="card-prices">${old}<span class="price">${money(p.price)}</span></div></div></div>
+ <div class="price-row"><div class="card-prices">${old}<span class="price">${shekelPrice(bounds)}</span></div></div></div>
 </article>`;
 }
 export function buildCollections(catalog,origin,path,escape){

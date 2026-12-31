@@ -1,3 +1,4 @@
+import {priceBounds,shekelPrice} from '../price-range.js';
 import {defaultSummary} from '../seo-summary.js';
 import {trail,related,benefits,share} from './shop-sections.mjs';
 import {buildCollections} from './collections.mjs';
@@ -43,7 +44,7 @@ function section(start,end){
 }
 const shell=home
   .replace('collections.css?v=1','collections.css?v=video2')
-  .replace('src="store.js?v=zoom3-music4"','src="store.js?v=product-check1-zoom3-music4"')
+  .replace('src="store.js?v=range1"','src="store.js?v=product-check1-range1"')
   .replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
   .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
@@ -51,9 +52,9 @@ const shell=home
   .replace(/<script[^>]*src="gallery-store.js[^>]*><\/script>/,'')
   .replace(/<script[^>]*src="price-safety.js[^>]*><\/script>/,'')
   .replace('accessibility-dialog-fix.js?v=18','accessibility-dialog-fix.js?v=19')
-  .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=96">\n')
+  .replace(section('<title>','<!-- FAVICON'),'<!-- META -->\n<link rel="stylesheet" href="styles.css?v=97">\n')
   .replace(section('<!-- Open Graph -->','<!-- TikTok Pixel'),'')
-  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=7"></head>');
+  .replace('</head>','<link rel="stylesheet" href="product-page.css?v=8"></head>');
 const summaries=JSON.parse(read('tools/product-meta.json'));
 function summaryFor(p,name,description){
   const saved=summaries[p.id];
@@ -70,8 +71,9 @@ function page(p){
   const summary=p?.seoDescription?.trim()||(p?summaryFor(p,name,rawDescription).replaceAll('סטנלי סטיל','פלדת אל־חלד'):'');
   const video=p?productVideoSource(p):'';
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
+  const bounds=p&&priceBounds(p);
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
-    offers:{'@type':'Offer',url,price:p.price,priceCurrency:'ILS',availability:'https://schema.org/InStock'}};
+    offers:{...(bounds.low===bounds.high?{'@type':'Offer',price:bounds.low}:{'@type':'AggregateOffer',lowPrice:bounds.low,highPrice:bounds.high}),url,priceCurrency:'ILS',availability:'https://schema.org/InStock'}};
   const meta=`<title>${title}</title>`+(p?`
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${url}">
@@ -90,8 +92,12 @@ function page(p){
   <main id="productPage" data-share="${p?'/'+short(p.id):''}" data-product="${p?.id||''}">
     <article class="product-detail-card">
       <div class="product-detail-gallery">
+        <div class="naya-photo-frame" data-multiple="${images.length>1}">
         <img fetchpriority="high" class="product-detail-main" ${images.length?'src="'+escape(images[0])+'"':''} alt="${escape(name)}">
-        <div class="product-detail-thumbs">${images.map((src,i)=>`<button type="button" data-detail-image="${i}" class="${i===0?'active':''}"><img src="${escape(src)}" alt="${escape(name)} ${i+1}"></button>`).join('')}</div>
+        <button type="button" class="photo-arrow previous" aria-label="תמונה קודמת"></button>
+        <button type="button" class="photo-arrow next" aria-label="תמונה הבאה"></button>
+        </div>
+        <div class="product-detail-thumbs">${images.map((src,i)=>`<button type="button" data-detail-image="${i}" class="${i===0?'active':''}"><img ${i<2?'src':'data-src'}="${escape(src)}" fetchpriority="low" decoding="async" alt="${escape(name)} ${i+1}"></button>`).join('')}</div>
         <div class="product-detail-video-wrap" style="display:${video?'block':'none'}">
           <video data-source="${escape(video)}" class="product-detail-video" controls playsinline muted preload="none"></video>
           <button class="product-detail-video-preview" type="button"><img ${video?'src="'+escape(images[0])+'"':''} alt=""><span>צפייה בסרטון</span></button>
@@ -99,7 +105,7 @@ function page(p){
       </div>
       <div class="product-detail-copy">
         <h1>${escape(name)}</h1>
-        <div class="product-detail-price">${p?p.price+' ש״ח':''}</div>
+        <div class="product-detail-price" aria-live="polite">${p?shekelPrice(bounds):''}</div>
         <a${p?.category==='rings'?'':' hidden'} class="ring-help" href="/ring-size.html" target="_blank" rel="noopener" data-he="מדריך מידות לטבעות ↗" data-en="Ring size guide ↗">מדריך מידות לטבעות ↗</a>
         <div class="product-detail-options variant-fields">${p?options('בחירת צבע','color',p.colors)+options('בחירת מידה','size',combinedSizeOptions(p)):''}</div>
         <button class="button product-detail-add" type="button" ${p&&p.price>0?'':'disabled'}>הוספה לעגלה</button>

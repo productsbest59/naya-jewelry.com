@@ -2,7 +2,7 @@
   const refresh = () => {
     document.querySelectorAll('.product[data-product]').forEach(card => {
       const priceText = card.querySelector('.price')?.textContent || '';
-      const numericPrice = Number(priceText.replace(/[^0-9.]/g, ''));
+      const numericPrice = Number(priceText.split(" - ")[0].replace(/[^0-9.]/g, ''));
       const invalid = !Number.isFinite(numericPrice) || numericPrice <= 0;
       const button = card.querySelector('.add');
       if (button) {

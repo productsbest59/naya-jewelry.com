@@ -1,3 +1,4 @@
+export const thumbSource=img=>img.dataset.src?new URL(img.dataset.src,document.baseURI).href:img.src;
 export function setupZoom(page,language){
  const main=page.querySelector('.product-detail-main');
  const trigger=document.createElement('button');
@@ -6,6 +7,56 @@ export function setupZoom(page,language){
  trigger.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>';
  main.before(trigger);
  trigger.prepend(main);
+ const frame=main.closest('.naya-photo-frame');
+ if(frame){
+   const strip=page.querySelector('.product-detail-thumbs');
+   const previous=frame.querySelector('.previous'),forward=frame.querySelector('.next');
+   const sync=()=>{
+     frame.dataset.multiple=String(strip.querySelectorAll('[data-detail-image]').length>1);
+     const he=language()==='he';
+     previous.setAttribute('aria-label',he?'תמונה קודמת':'Previous image');
+     forward.setAttribute('aria-label',he?'תמונה הבאה':'Next image');
+   };
+   function step(delta){
+     const items=[...strip.querySelectorAll('[data-detail-image]')];
+     if(items.length<2)return;
+     const index=items.findIndex(item=>item.classList.contains('active'));
+     const target=items[(Math.max(0,index)+delta+items.length)%items.length];
+     target.click();
+     const box=target.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+     if(box.left<bounds.left||box.right>bounds.right)strip.scrollLeft+=box.left-bounds.left+(box.width-bounds.width)/2;
+   }
+   previous.onclick=()=>step(-1);
+   forward.onclick=()=>step(1);
+   frame.addEventListener('keydown',event=>{
+     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+     event.preventDefault();
+     step(event.key==='ArrowLeft'?-1:1);
+   });
+   function load(img){
+     img.src=img.dataset.src;
+     delete img.dataset.src;
+   }
+   const observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+     for(const entry of entries){
+       if(!entry.isIntersecting||!entry.target.dataset.src)continue;
+       observer.unobserve(entry.target);
+       load(entry.target);
+     }
+   },{root:strip,rootMargin:'0px 65px'});
+   function refreshStrip(){
+     sync();
+     observer?.disconnect();
+     for(const img of strip.querySelectorAll('img[data-src]')){
+       if(observer)observer.observe(img);
+       else load(img);
+     }
+   }
+   new MutationObserver(refreshStrip).observe(strip,{childList:true});
+   refreshStrip();
+   document.addEventListener('naya-language-change',sync);
+   sync();
+ }
  const dialog=document.createElement('dialog');
  dialog.className='naya-viewer';
  dialog.innerHTML='<button type="button" autofocus>×</button><section class="zoom-stage" dir="ltr" tabindex="0"><img alt="" draggable="false"></section><div dir="ltr"><button type="button">‹</button><span aria-live="polite"></span><button type="button">›</button></div>';
@@ -54,13 +105,13 @@ export function setupZoom(page,language){
  function display(step=0){
    const list=thumbs();
    if(step&&list.length){
-     const i=list.findIndex(x=>x.src===photo.src);
+     const i=list.findIndex(x=>thumbSource(x)===photo.src);
      list[(i+step+list.length)%list.length].parentElement.click();
    }
    photo.style.width='1px';photo.style.height='1px';
    photo.src=main.src;
    photo.alt=main.alt;resize();
-   const index=list.findIndex(x=>x.src===main.src);
+   const index=list.findIndex(x=>thumbSource(x)===main.src);
    prev.hidden=next.hidden=list.length<2;
    count.textContent=index<0?'':(index+1)+' / '+list.length;
  }
