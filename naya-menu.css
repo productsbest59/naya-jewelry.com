@@ -59,3 +59,13 @@ body:has(#mainMenu.open) .site-topbar{display:none!important}
 #mainMenu .admin-menu-links a{font-size:14px;padding-inline:7px;gap:2px}
 #mainMenu .admin-menu-links a:after{display:none}
 #mainMenu .menu-info{padding-bottom:16px}
+@media (min-width: 641px) and (orientation: portrait) and (pointer: coarse) {
+  body #mainMenu.main-menu {
+    height:auto!important;
+    bottom:auto;
+    max-height:calc(100vh - 58px);
+    max-height:calc(100dvh - 58px);
+    border-bottom:1px solid #816337;
+  }
+  #mainMenu .main-menu-links {flex:0 1 auto}
+}
