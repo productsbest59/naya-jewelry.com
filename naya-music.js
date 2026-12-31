@@ -16,7 +16,15 @@
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g class="notes"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g><rect class="stop" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
 </button>`);
   const button = document.getElementById('nayaMusic');
-  if(window!==parent && window.frameElement?.hasAttribute('data-naya-view') && parent.nayaConnect){parent.nayaConnect(window,button);return}
+  // Embedded storefront pages only control the top document's audio.
+  if (window !== window.top) {
+    if (window.frameElement?.hasAttribute('data-naya-view') && typeof parent.nayaConnect === 'function') {
+      parent.nayaConnect(window,button);
+    } else {
+      button.remove();
+    }
+    return;
+  }
   const audio = new Audio();
   audio.id = 'nayaSound';
   audio.loop = true;
@@ -52,7 +60,23 @@
       render();
     }
   }
-  audio.addEventListener('playing',render);
+  // When playback starts in another tab, relinquish playback until explicitly requested.
+  const ownerKey = key+'owner';
+  const tabId = Date.now()+'-'+Math.random();
+  window.addEventListener('storage',event=>{
+    if (event.key !== ownerKey || !event.newValue || event.newValue === tabId || !enabled) return;
+    try { if (localStorage.getItem(ownerKey) !== event.newValue) return; } catch { return; }
+    enabled = false;
+    write('enabled','off');
+    if(audio.readyState) write('position',audio.currentTime);
+    audio.pause();
+    render();
+  });
+  audio.addEventListener('playing',()=>{
+    if(!enabled || audio.paused){audio.pause();return}
+    try { localStorage.setItem(ownerKey,tabId); } catch {}
+    render();
+  });
   audio.addEventListener('pause',render);
   button.addEventListener('click',()=>{
     enabled = audio.paused;
@@ -132,6 +156,7 @@
     }
     const previous=frame;
     const next=document.createElement('iframe');
+    next.allow = "autoplay 'none'";
     next.dataset.nayaView=''; next.title='NAYA';
     next.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;background:#080603;z-index:2147483647';
     next.onload=()=>{
@@ -139,11 +164,33 @@
       try{
         const doc=next.contentDocument;
         if(!doc?.getElementById('nayaMusic'))throw Error();
+        const child=next.contentWindow;
+        const old=doc.getElementById('nayaSound');
+        if(old){
+          // A cached page can still have its own legacy player. Disable it permanently.
+          old.muted=true;
+          old.pause();
+          old.removeAttribute('src');
+          old.load();
+          old.remove();
+          const legacy=doc.getElementById('nayaMusic');
+          const shared=legacy.cloneNode(true);
+          legacy.replaceWith(shared);
+          bind(child,shared);
+        }
+        const clean=new URL(doc.location.href);
+        if(clean.searchParams.has('_nayaView')){
+          clean.searchParams.delete('_nayaView');
+          child.history.replaceState(child.history.state,'',clean.href);
+        }
         document.title=next.title=doc.title;
         if(doc.location.href!==location.href)history.replaceState({nayaView:true},'',doc.location.href);
       }catch{location.replace(url)}
     };
-    next.src=url;
+    // Bypass pre-player cached HTML when opening an internal view.
+    const request = new URL(url,location.href);
+    request.searchParams.set('_nayaView','5');
+    next.src=request.href;
     if(push)history.pushState({nayaView:true},'',url);
     frame=next;
     document.body.append(next);
