@@ -11,9 +11,32 @@
 .journal #ruler{scroll-margin-top:78px!important}
 .topbar #nayaMusic{position:fixed;left:calc(max(0px,(100% - 1320px)/2) + 123px);top:9px;width:44px!important;height:44px!important;pointer-events:auto}
 .topbar #nayaMusic[aria-pressed=true]{background:#efc363!important;color:#191207!important}
+#nayaMusic[aria-pressed=true],.topbar #nayaMusic[aria-pressed=true]{color:#ffda7e!important;background:#130f08!important;border:1px solid #e2b45b!important}
+#nayaMusic .stop path{transform-origin:center;transform-box:fill-box;animation:nayaBars .53s ease-in-out infinite alternate}
+#nayaMusic .stop path:nth-child(2){animation-delay:-.4s;animation-duration:.69s}
+#nayaMusic .stop path:nth-child(3){animation-delay:-.27s;animation-duration:.48s}
+#nayaMusic .stop path:nth-child(4){animation-delay:-.61s;animation-duration:.76s}
+#nayaMusic .stop path:nth-child(5){animation-delay:-.15s;animation-duration:.4s}
+@keyframes nayaBars{from{transform:scaleY(.29)}to{transform:scaleY(1)}}
+#nayaMusic.silent .stop path{animation:none;transform:scaleY(.16)}
+@media(prefers-reduced-motion:reduce){#nayaMusic .stop path{animation:none}}
+.naya-mixer{position:fixed;z-index:10;width:40px;height:26px;pointer-events:auto!important}
+.naya-mixer #nayaVolumePanel{position:absolute;top:27px;flex-direction:column;gap:3px;width:44px;height:196px;padding:10px 0;border-radius:23px;font:600 13px Arial,sans-serif}
+#nayaVolumePanel span{width:38px;text-align:center;color:#ffdf9a}
+#nayaVolumePanel #nayaVolume{appearance:none;-webkit-appearance:none;cursor:pointer;writing-mode:vertical-lr;touch-action:none;width:38px;min-width:0;height:144px;min-height:0;padding:0;margin:0;border:none;direction:rtl;background:linear-gradient(to top,#f5c869 var(--level),#65533a var(--level)) center/4px 100% no-repeat}
+#nayaVolume::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:#ffdf92;border-radius:50%}
+#nayaVolume::-moz-range-thumb{width:16px;height:16px;background:#ffdf92;border:0;border-radius:50%}
+.naya-mixer :focus-visible{outline:2px solid #ffde91;outline-offset:2px}
+
+.naya-mixer .naya-chevron{display:grid;place-items:center;width:40px;height:26px;min-height:0;-webkit-tap-highlight-color:transparent;background:transparent!important;border:none;box-shadow:none;color:#ffd878;padding:0 0 2px;cursor:pointer}
+.naya-chevron svg{filter:drop-shadow(0 1px 1px black) drop-shadow(0 0 2px black)}
+.naya-chevron[aria-expanded=true] svg{transform:rotate(180deg)}
+.naya-mixer #nayaVolumePanel[hidden]{display:none}
+.naya-mixer #nayaVolumePanel{display:flex;align-items:center;justify-content:center;background:#100c07fa;border:1px solid #ae873a;color:#f8cf70;box-shadow:0 4px 14px #0007;box-sizing:border-box}
+
 </style>
 <button type="button" id="nayaMusic" class="lang-toggle" aria-pressed="false" aria-label="מוזיקת רקע">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g class="notes"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g><rect class="stop" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><g class="notes"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></g><g class="stop" stroke-linecap="round" stroke-width="2.5"><path d="M3 7v10"/><path d="M7.5 4v16"/><path d="M12 2v20"/><path d="M16.5 5v14"/><path d="M21 7v10"/></g></svg>
 </button>`);
   const button = document.getElementById('nayaMusic');
   // Embedded storefront pages only control the top document's audio.
@@ -37,6 +60,87 @@
   function write(name,value) { try { sessionStorage.setItem(key+name,value); } catch {} }
   const first=read('welcomed')!=='yes';
   let enabled=!first && read('enabled')==='on';
+  let level=100;
+  try{
+    const saved=localStorage.getItem(key+'volume');
+    if(saved!==null && Number.isFinite(+saved))level=Math.max(0,Math.min(100,+saved));
+  }catch{}
+  let context,gain;
+  function applyLevel(){
+    const value=level/100;
+    if(!gain){
+      try{audio.volume=value}catch{}
+      // Some mobile browsers expose a read-only media volume.
+      if(Math.abs(audio.volume-value)>.001 && (window.AudioContext||window.webkitAudioContext)){
+        try{
+          context=new (window.AudioContext||window.webkitAudioContext)();
+          const volume=context.createGain();
+          volume.connect(context.destination);
+          context.createMediaElementSource(audio).connect(volume);
+          gain=volume;
+        }catch{}
+      }
+    }
+    if(gain){
+      gain.gain.setTargetAtTime(value,context.currentTime,.012);
+      if(context.state!=='running')context.resume().catch(()=>{});
+    }
+    audio.muted=level===0;
+  }
+  function addVolume(win,control){
+    const doc=win.document;
+    const holder=doc.createElement('div');
+    holder.className='naya-mixer';
+    holder.dir='ltr';
+    holder.innerHTML=`<button type="button" class="naya-chevron" aria-expanded="false" aria-controls="nayaVolumePanel">
+    <svg viewBox="0 0 16 9" width="16" height="9" aria-hidden="true"><path d="M2 1.5 8 7l6-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button><div id="nayaVolumePanel" hidden><input type="range" aria-orientation="vertical" min="0" max="100" step="1" id="nayaVolume"><span></span></div>`;
+    control.after(holder);
+    const toggle=holder.querySelector('button'),panel=holder.lastElementChild,slider=panel.firstElementChild;
+    function draw(){
+      const name=doc.documentElement.lang.startsWith('en')?'Music volume':'עוצמת המוזיקה';
+      slider.value=level;
+      slider.setAttribute('aria-label',name);
+      slider.setAttribute('aria-valuetext',level+'%');
+      toggle.title=name;
+      toggle.setAttribute('aria-label',name+' '+level+'%');
+      panel.lastElementChild.textContent=level+'%';
+
+      slider.style.setProperty('--level',level+'%');
+      control.classList.toggle('silent',level===0);
+    }
+    function position(){
+      const box=control.getBoundingClientRect();
+      holder.style.left=(box.left+box.width/2-20)+'px';
+      holder.style.top=(box.bottom-3)+'px';
+      panel.style.left='-2px';
+    }
+    function show(open){
+      toggle.setAttribute('aria-expanded',String(open));panel.hidden=!open;
+      if(open){position();draw();slider.focus({preventScroll:true})}
+    }
+    toggle.onclick=()=>show(panel.hidden);
+    win.addEventListener('scroll',()=>{if(!panel.hidden)show(false)},{passive:true});
+    slider.oninput=()=>{
+      level=Number(slider.value);
+      try{localStorage.setItem(key+'volume',level)}catch{}
+      applyLevel();draw();
+    };
+    doc.addEventListener('pointerdown',e=>{if(!holder.contains(e.target))show(false)},true);
+    doc.addEventListener('focusin',e=>{if(!holder.contains(e.target))show(false)});
+    holder.onkeydown=e=>{if(e.key==='Escape'){show(false);toggle.focus()}};
+    const observer=new win.ResizeObserver(position);
+    observer.observe(control);observer.observe(doc.body);
+    win.addEventListener('resize',position);
+    win.addEventListener('pageshow',position);
+    new win.MutationObserver(()=>{draw();position()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+    draw();position();
+    win.requestAnimationFrame(position);
+    return ()=>{draw();position()};
+  }
+  const updateVolume=addVolume(window,button);
+
+
   let failed = false;
   function render() {
     const en = document.documentElement.lang.startsWith('en');
@@ -52,6 +156,7 @@
   },{once:true});
   async function play() {
     failed = false;
+    applyLevel();
     try { await audio.play(); }
     catch(error) {
       if (!enabled || !audio.paused) return;
@@ -86,7 +191,7 @@
   });
   function unlock(event) {
     if (!enabled || !audio.paused || !event.isTrusted) return;
-    if (event.target instanceof Element && (button.contains(event.target) || event.target.closest('video'))) return;
+    if (event.target instanceof Element && (button.contains(event.target) || event.target.closest('video,.naya-mixer'))) return;
     if (event.type === 'pointerdown' && event.pointerType === 'touch') return;
     play();
   }
@@ -222,6 +327,7 @@
       navigate((e.target.value?'/category-'+encodeURIComponent(e.target.value)+'.html':'/')+'#catalog');
     },true);
     if(win===window)return;
+    addVolume(win,control);
     function sync(){
       control.setAttribute('aria-pressed',String(!audio.paused));
       control.title=button.title;
@@ -247,6 +353,7 @@
     focusBefore?.focus({preventScroll:true});
     window.dispatchEvent(new Event('naya:return'));
     window.scrollTo(0,savedY);
+    updateVolume();
   });
 
   render();
