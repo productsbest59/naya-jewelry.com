@@ -25,10 +25,6 @@
 @media(max-width:640px){
   #nayaMusic[aria-pressed=true] .stop i{will-change:transform}
 }
-@media(prefers-reduced-motion:reduce) and (max-width:640px){
-  #nayaMusic[aria-pressed=true]:not(.silent) .stop i{animation-duration:1.1s}
-  #nayaMusic[aria-pressed=true]:not(.silent) .stop i:nth-child(even){animation-duration:1.4s}
-}
 @media(prefers-reduced-motion:reduce) and (min-width:641px){#nayaMusic .stop i{animation:none}}
 .naya-mixer{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% - 3px);z-index:10;width:40px;height:26px;pointer-events:auto!important}
 .naya-mixer #nayaVolumePanel{position:absolute;left:50%;transform:translateX(-50%);top:27px;flex-direction:column;gap:3px;width:44px;height:196px;padding:10px 0;border-radius:23px;font:600 13px Arial,sans-serif}
