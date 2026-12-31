@@ -520,13 +520,14 @@ html[lang="en"] .judaica-banner-en {
   88%, 100% { transform: translate3d(540%, 0, 0) skewX(-18deg); opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 640px) {
+@media (prefers-reduced-motion: reduce) and (max-width: 640px),
+       (prefers-reduced-motion: reduce) and (pointer: coarse) {
   .sale-banner-wrap::after {
     animation: saleBannerShineMobile 4.8s linear infinite;
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (min-width: 641px) {
+@media (prefers-reduced-motion: reduce) and (min-width: 641px) and (pointer: fine) {
   .sale-banner-wrap::after {
     animation: none;
     display: none;
