@@ -50,7 +50,8 @@ const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 const productImageAlt=(product,index=0)=>{const name=language==='he'?product.nameHe:product.nameEn;if(index===0)return name;return language==='he'?`${name} – תמונה ${index+1}`:`${name} – image ${index+1}`};
 const variantSelect=(label,name,values)=>values?.length?`<label><select name="${name}" required aria-label="${escapeHtml(label)}"><option value="" selected>${escapeHtml(label)}</option>${values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(optionText(v))}</option>`).join('')}</select></label>`:'';
 import {combinedSizeOptions,productVideoSource} from './product-options.js';
-function mergeProductSizes(product){return {...product,sizes:combinedSizeOptions(product),styles:[]}}
+const pagePhotos=JSON.parse(document.getElementById('pagePhotos')?.textContent||'{}');
+function mergeProductSizes(product){return {...product,images:(product.images||[]).map(src=>pagePhotos[src]||src),sizes:combinedSizeOptions(product),styles:[]}}
 products=products.map(mergeProductSizes);
 const imageForColor=(product,color)=>{const index=(product.imageColors||[]).findIndex(value=>value===color);return index>=0?product.images[index]:product.images[0]};
 const promotionBox=document.createElement('div');promotionBox.id='cartPromotion';promotionBox.className='cart-promotion';document.querySelector('#cartLines').after(promotionBox);

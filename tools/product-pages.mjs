@@ -1,3 +1,4 @@
+import {localImages} from './product-images.mjs';
 import {priceBounds,shekelPrice} from '../price-range.js';
 import {defaultSummary} from '../seo-summary.js';
 import {trail,related,benefits,share} from './shop-sections.mjs';
@@ -15,6 +16,7 @@ const origin='https://naya-jewelry.com/';
 const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const catalog=(await getProducts()).filter(p=>p.active);
 if(!catalog.length || catalog.some(p=>! /^(?:[a-f\d]{8}-[a-f\d-]{27})$/i.test(p.id)))throw Error('Unexpected catalog');
+await localImages(catalog);
 const ids=new Set(catalog.map(p=>p.id));
 const judaica=p=>['judaica','other'].includes(p.category);
 const legacy=p=>'product-'+p.id+'.html';
@@ -44,7 +46,7 @@ function section(start,end){
 }
 const shell=home
   .replace('collections.css?v=1','collections.css?v=video2')
-  .replace('src="store.js?v=range1"','src="store.js?v=product-check1-range1"')
+  .replace('src="store.js?v=range1"','src="store.js?v=product-photos1"')
   .replace(section('<h1 class="seo-h1"','<div class="email-section">'),'<!-- PRODUCT -->\n')
   .replace(section('<section class="faq-section"','<footer class="site-footer">'),'')
   .replace(/<div class="naya-banner"[^>]*><span><\/span><\/div>/,'<a class="compact-brand" href="/"><img src="logo%20trans%20%2001.png" alt="NAYA Fine Jewelry"></a>')
@@ -73,9 +75,10 @@ function page(p){
   const images=(p?.images||[]).map(src=>new URL(src,origin).href).filter(src=>src.startsWith('https://'));
   const bounds=p&&priceBounds(p);
   const schema=p&&{'@context':'https://schema.org','@type':'Product',name,url,description,image:images,sku:p.sku,
+    mainEntityOfPage:{'@type':'WebPage','@id':url,url,primaryImageOfPage:{'@type':'ImageObject',url:images[0]}},
     offers:{...(bounds.low===bounds.high?{'@type':'Offer',price:bounds.low}:{'@type':'AggregateOffer',lowPrice:bounds.low,highPrice:bounds.high}),url,priceCurrency:'ILS',availability:'https://schema.org/InStock'}};
   const meta=`<title>${title}</title>`+(p?`
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="${url}">
   <meta name="description" content="${escape(summary)}">
   <meta property="og:type" content="product">
@@ -83,6 +86,7 @@ function page(p){
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${escape(summary)}">
   <meta property="og:image" content="${escape(images[0]||origin+'logo.webp')}">
+  <script type="application/json" id="pagePhotos">${JSON.stringify(p.imageMap).replaceAll('<','\\u003c')}</script>
   <script id="productSchema" type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`:'<meta name="robots" content="noindex, follow">');
   const body=`<nav class="product-navigation" aria-label="ניווט" data-aria-he="ניווט" data-aria-en="Navigation">
     <a id="productBack" href="${p&&judaica(p)?'/judaica.html':'/'}#products" data-he="חזרה אחורה" data-en="Back">חזרה אחורה</a>
@@ -163,7 +167,7 @@ for(const [id,file] of Object.entries(routes)){
   }
 }
 const collections=buildCollections(catalog,origin,path,escape);
-const sitemap=read('sitemap.xml').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/category-[a-z]+\.html<\/loc>.*\n/gm,'').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[^/<]+\.html<\/loc>.*\n/gm,'');
-writeFileSync('sitemap.xml',sitemap.replace('</urlset>',collections+catalog.map(p=>`  <url><loc>${origin}${urlPath(p)}</loc><lastmod>${dates.get(urlPath(p))}</lastmod></url>`).join('\n')+'\n</urlset>'));
+const sitemap=previous.replace(/<urlset (?![^>]*xmlns:image)/,'<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/category-[a-z]+\.html<\/loc>.*\n/gm,'').replace(/^.*<loc>https:\/\/naya-jewelry\.com\/product-[^/<]+\.html<\/loc>.*\n/gm,'');
+writeFileSync('sitemap.xml',sitemap.replace('</urlset>',collections+catalog.map(p=>`  <url><loc>${origin}${urlPath(p)}</loc><lastmod>${dates.get(urlPath(p))}</lastmod>${[...new Set(p.images.filter(Boolean))].map(src=>`<image:image><image:loc>${escape(new URL(src,origin).href)}</image:loc></image:image>`).join('')}</url>`).join('\n')+'\n</urlset>'));
 console.log('Published files generated:',catalog.length,'including Judaica/other:',catalog.filter(judaica).length);
 
